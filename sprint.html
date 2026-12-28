@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>スプリントの優先順位｜t15.toolbox</title>
+<!--
+MIT License
+
+Copyright (c) 2026 t15 (t15.toolbox)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+:root{--c:#2154a1}
+*{box-sizing:border-box}
+:root{font-family:"Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;color:#182b3c;background:#f4f6f9;font-size:15px;line-height:1.65;--line:#d6dfe7;--muted:#53667b;--pale:color-mix(in srgb,var(--c) 7%,white);--mid:color-mix(in srgb,var(--c) 25%,white);font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}body{overflow-wrap:anywhere}
+button,input,select,textarea{color:inherit;font:inherit;max-width:100%;min-width:0;border-radius:7px;background:white;border:1px solid #b9c8d5;padding:8px 11px}
+select{padding:8px 6px}button,summary,select{cursor:pointer}
+button{font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.45;min-height:38px}
+button svg,header svg{width:17px;height:17px;flex-shrink:0}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--pale);border-color:var(--c);color:var(--c)}
+.primary,button.primary:hover:not(:disabled){background:var(--c);border-color:var(--c);color:white}
+.primary:hover{filter:brightness(.9)}
+button:disabled{opacity:.49;cursor:default}
+.subtle{border-color:transparent;color:var(--muted);background:transparent}
+:focus-visible{outline:3px solid #287ee1;outline-offset:2px}
+textarea{resize:vertical;width:100%;display:block;min-height:84px;line-height:1.65;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere}
+input:not([type=checkbox],[type=radio]),select{width:100%}
+input[type=checkbox],input[type=radio]{accent-color:var(--c);width:18px;height:18px;vertical-align:-3px;margin:0 5px 0 0}
+::placeholder{color:#657789;opacity:1}
+main,header>div{width:min(94%,1240px);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div{padding:14px 0}
+h1{font-size:clamp(19px,2vw,24px);font-weight:700;letter-spacing:.015em;line-height:1.45}
+h2,summary{font-size:17px;font-weight:700;line-height:1.55}
+h3{font-size:15px}
+.logo{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;width:40px;height:40px;background:var(--c);color:white;flex-shrink:0}
+.logo svg{width:24px;height:24px}
+.bar,.row,.options{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bar{justify-content:space-between}
+.options{gap:9px 20px}
+.options label{cursor:pointer}
+small,.muted,footer{font-size:.86rem;color:var(--muted)}
+.tag,.good,.warn,.bad{display:inline-block;padding:2px 8px;border-radius:5px;font-size:.86rem;font-weight:600;background:var(--pale);color:var(--c)}
+.good{background:#dff5ec;color:#085842}.warn{background:#fff0d5;color:#7b4406}.bad{background:#ffe7e7;color:#942c33}
+.intro{padding:22px 0 17px;gap:14px}.intro>p{max-width:78ch}
+.intro button{color:var(--c);border-color:var(--mid);background:var(--pale)}
+.workspace{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:18px;align-items:start}
+.wide{grid-template-columns:minmax(0,1fr)}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:13px;min-width:0;padding:clamp(15px,2vw,23px);box-shadow:0 2px 5px #112d4a05}
+.stack>*+*,#work>*+*,#result>*+*,#output:not([hidden]){margin-top:16px}
+#output{padding-top:16px;border-top:1px solid var(--line)}
+#output small{display:block;margin-top:6px}
+.dialog-body{margin:15px 0}
+dialog{width:min(92%,620px);color:inherit;max-height:88vh;overflow:auto;box-shadow:0 12px 64px #0b203533}
+dialog::backdrop{background:#102b4066}
+dialog p+p{margin-top:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;align-items:start}
+.field{display:block;min-width:0}
+.field>span{display:block;font-size:.91rem;font-weight:600;margin-bottom:6px}
+.field small{font-weight:400}
+.stack .field+small{display:block;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:9px}
+.stats div{padding:12px 14px;background:#f2f5f8;color:var(--muted);border-radius:9px;font-size:.88rem}
+.stats b{display:block;color:#182b3c;font-size:clamp(20px,2vw,26px);line-height:1.5}
+.stats div:first-child{background:var(--pale)}.stats div:first-child b{color:var(--c)}
+.empty{text-align:center;color:var(--muted);padding:40px 15px;background:#f8fafc;border:1px dashed #c7d2df;border-radius:10px}
+.empty svg{display:block;width:38px;height:38px;margin:0 auto 12px;color:var(--c)}
+.note,.issue{border-left:3px solid var(--c);background:var(--pale);padding:11px 13px;border-radius:0 7px 7px 0}
+.issue{background:#fff3e5;color:#723e08;border-color:#b96910}
+.scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:520px}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:.93rem}
+td,th{padding:10px 12px;vertical-align:top;border-bottom:1px solid #e5ebf1;max-width:440px;min-width:54px;white-space:pre-wrap}
+th{color:#445669;position:sticky;top:0;background:#f2f5f8;z-index:1;font-size:.87rem;white-space:nowrap}
+td button{min-height:33px;padding:5px 9px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f7f9fb}
+summary{color:var(--c);font-size:.95rem}
+details[open]>summary{margin-bottom:12px}
+pre,.paper{border:1px solid var(--line);padding:14px;background:#fafbfc;white-space:pre-wrap;margin:0;max-height:380px;overflow:auto;border-radius:8px;tab-size:4}
+pre{font:inherit}
+.flag{background:#ffedc6;color:#633b00}
+footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:17px 0 30px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#172e43;color:white;border-radius:9px;padding:11px 17px;box-shadow:0 3px 18px #10304240;z-index:9}
+#toast:empty,[hidden]{display:none!important}
+@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){:root{font-size:14px}header>div{padding:10px 0}.logo{width:34px;height:34px}.intro{padding:14px 0}.row{gap:6px}.fields{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{padding:8px}button{padding:7px 9px}.panel{padding:13px}.workspace{gap:12px}}
+@media print{button,.intro,header .row+div,footer,#output,#toast{display:none!important}.workspace{display:block}#inputPanel{display:none}body,.panel{background:white;border:none}.scroll,pre,.paper{max-height:none;overflow:visible}td{min-width:auto}th{white-space:normal}}
+/* Shared reading and editing surfaces. */
+:root{--ink:#192f38;--muted:#52666c;--line:#d6e0e1;color:var(--ink);background:#f3f6f5;font-family:system-ui,"Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif}
+header>div,main{width:min(95%,1360px)}
+header button{min-height:36px;font-size:.89rem}
+button,input,select,textarea{border-color:#a8baba}
+header .logo{border-radius:12px}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:3px solid #226bc8;outline-offset:2px}
+.intro{padding:16px 0;gap:10px}
+.intro p{font-size:.96rem;color:#40555b;max-width:85ch}
+.intro #example{background:white;border:1px solid var(--c)}
+.panel,dialog{border-radius:16px;box-shadow:0 3px 10px #1d494105}
+#output .primary{min-height:43px;padding:10px 19px}
+@media(max-width:600px){main,header>div{width:94%}input,select,textarea{font-size:16px}header button{font-size:.91rem;padding:6px 9px}header>div{gap:8px}.intro{padding:12px 0}.intro p{font-size:1rem}button{min-height:40px}}
+@media print{body{background:#fff}header .row+div,dialog{display:none!important}#resultPanel{padding:0;box-shadow:none}}
+.draftLine{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:10px 15px;font-size:.91rem;background:#e4efec;color:#25544b;border-radius:10px;margin-bottom:16px}
+.attention .draftLine{background:#ffeed4;color:#763700}
+.draftLine button{padding:5px 11px;min-height:34px;font-size:.9rem;color:#18483f}
+#localInfo{flex:1 1 310px}
+#saveInfo:empty{display:none}
+.draftLine{background:var(--pale);border:1px solid var(--mid);color:var(--ink)}
+.draftLine button{color:var(--c)}
+@media(max-width:600px){
+  .draftLine{padding:9px 11px;margin-bottom:12px;gap:6px;font-size:.9rem}
+  .draftLine button{min-height:36px}
+  #localInfo{flex:1 1 168px}
+}
+@media print{#draft{display:none}}
+
+:root{--ochre:#834504;--cols:52px minmax(110px,1fr) 75px minmax(60px,.3fr) 60px 34px;--gap:8px}
+.workspace{grid-template-columns:minmax(0,1.56fr) minmax(0,1fr)}
+#quick{display:none}
+#testInterrupt{margin-bottom:17px;background:#fff5df;color:#793e00;border-color:#eac183;width:100%}
+.capline{border-bottom:1px solid var(--line);padding-bottom:16px}
+.capline label,.alternatives label{display:flex;align-items:center;gap:8px;font-weight:650}
+.capline input[data-bind]{max-width:98px;font-size:1.15rem;padding:6px;text-align:center;color:var(--c);font-weight:700}
+.headings,.story{display:grid;align-items:center;gap:var(--gap);grid-template-columns:var(--cols);text-align:center}
+.headings{color:var(--muted);font-weight:600;font-size:.86rem;padding:0 0 6px}
+.headings span:nth-child(2){text-align:left;padding-left:8px}
+.story{position:relative;border-top:1px solid #e2e8ee;padding:8px 0}
+.story input{padding:8px;border-color:#bccbd4}
+.size{font-weight:600;text-align:center}
+.story .status{font-weight:650;padding:4px;font-size:.87rem;background:#e3f4eb;color:#126043;border-radius:7px}
+.story.deferred .status,.story.divider:before{background:#fff2dd;color:var(--ochre)}
+.story.divider{margin-top:21px;border-top:2px dashed #d18b33;padding-top:14px}
+.story.divider:before{content:"ここから見送り";border-radius:6px;padding:1px 9px;position:absolute;font-weight:700;left:12px;top:-14px;font-size:.82rem}
+.subtotal{font-size:.92rem}
+.deferred .subtotal{color:var(--ochre);font-weight:650}
+.handle{touch-action:none;cursor:grab;gap:4px;padding:6px 2px;background:#f1f5fb;border-color:transparent;font-size:1rem;color:var(--c)}
+.handle i{width:10px;height:18px;background:radial-gradient(currentColor 1px, transparent 1.5px) 0 0 / 5px 6px}
+.remove{font-size:1.3rem;border-color:transparent;background:none;color:var(--muted);padding:2px}
+.remove:hover:not(:disabled){color:#9c2c2c;background:#fff5f1;border-color:#d79087}
+#work>.editing{margin-top:5px}
+.editing button{color:var(--c)}
+.alternatives{border-top:1px solid var(--line);padding-top:14px}
+.alternatives>.row,.alternatives>p{margin-top:11px}
+.alternatives label{min-width:0;font-size:.92rem;white-space:nowrap}
+.alternatives select{max-width:16em;font-weight:400}
+.capacity{background:#153662;color:white;border-radius:13px;padding:17px 19px}
+.capacity b{font-size:2.05rem;line-height:1.35}
+.capacity strong{font-size:1rem;color:#bcdefd}
+.meter{height:14px;border-radius:5px;overflow:hidden;display:flex;background:#44648a;margin:13px 0 17px}
+.meter span{background:#99d9ff;border-right:2px solid #153662;flex-shrink:0}
+.meter span:nth-child(even){background:#61bdeb}
+.figures{display:flex;flex-wrap:wrap;gap:10px 25px;font-size:.87rem}
+.figures b{display:block;font-size:1.13rem}
+.steps{padding-left:1.6em;color:#40555b}
+.steps li{margin-bottom:10px}
+.steps li::marker{font-weight:700;color:var(--c)}
+.hold{padding:12px 15px;background:#fff6e9;border-radius:12px;color:#6c3d09}
+.hold p,.comparison p{font-size:.91rem;margin:3px 0 7px}
+.hold button{width:100%;border:0;border-top:1px solid #e4d4bc;border-radius:0;background:none;justify-content:space-between;text-align:left;padding:7px 0;font-weight:500}
+.hold button b{flex-shrink:0}
+.comparison{padding:0 2px}
+.change{display:grid;align-items:baseline;grid-template-columns:6.65em 1fr;gap:6px;font-size:.92rem;padding:6px 0;border-top:1px solid var(--line)}
+.change b{color:var(--c)}
+#changes>*+*{margin-top:18px}
+#message:empty{display:none}
+#questions fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;min-width:0}
+#questions label{padding:3px 5px;cursor:pointer}
+#questions legend{font-weight:600;font-size:.95rem}
+#pairCaption{background:var(--pale);padding:8px 12px;border-radius:8px}
+#outlook h3{padding:0 0 6px}
+#dest{display:grid;gap:6px}
+#dest button{justify-content:flex-start;text-align:left;font-weight:500;gap:16px}
+#dest b{min-width:4em}
+#ghost{position:fixed;background:#11315c;color:white;padding:9px 13px;border-radius:10px;z-index:6;pointer-events:none;font-size:.91rem;max-width:90%}
+.dragging{user-select:none;cursor:grabbing}
+.dragging .story.divider:before{display:none}
+.story.moving{opacity:.5}
+.story.before{box-shadow:0 -4px var(--c)}
+.story.after{box-shadow:0 4px var(--c)}
+@media(min-width:921px) and (min-height:800px){#resultPanel{position:sticky;top:10px;max-height:calc(100vh - 22px);overflow:auto}}
+@media(max-width:1100px){:root{--cols:43px minmax(90px,1fr) 68px 62px 54px 32px;--gap:5px}}
+@media(max-width:920px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  #quick{display:flex;position:sticky;top:0;background:#f3f6f5;z-index:5;gap:5px;padding:5px 0}
+  #goResult{flex:1;color:white;background:#153662;border-color:#153662}
+  #quick button{font-size:.86rem}
+  html{scroll-padding-top:76px}
+}
+@media(max-width:590px){
+  :root{--cols:41px minmax(66px,1fr) 63px 32px;--gap:5px}
+  .headings span:nth-last-child(-n+2){display:none}
+  .story{grid-template-rows:auto auto}
+  .story .handle{grid-row:1/3;height:100%}
+  .story .remove{grid-area:1/4/3/5}
+  .story .status{grid-column:2;grid-row:2;padding:0 6px;justify-self:start}
+  .story .subtotal{grid-area:2/2/3/4;text-align:right;font-size:.86rem}
+  .subtotal:before{content:"累計 "}
+  .alternatives label{width:100%}
+  .capline{gap:10px}.capline .row{width:100%}.capline .row button{flex:1}
+  .story input{padding:7px 5px}
+  .change{display:block}.change b{display:block}
+}
+@media print{
+  #quick{display:none}#resultPanel{position:static;max-height:none;overflow:visible}
+  #result>*:not(#preview),#preview summary{display:none}
+  #preview::details-content{display:block;content-visibility:visible}
+}
+
+footer{align-items:center}
+footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offset:3px}
+</style></head><body>
+<header><div class="bar">
+<div class="row"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h13M3 10h9M3 16h5M18 20V8m-4 4 4-4 4 4"/></svg></span><h1>スプリントの優先順位</h1></div>
+<div class="row"><small id="saveInfo" role="status"></small><button id="save">JSON保存</button><button id="load">読込</button><input type="file" id="file" accept=".json,application/json" hidden>
+<button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 0 12M9 5l-5 5 5 5"/></svg>元に戻す</button><button id="redo">やり直す</button>
+<button id="clear" class="subtle">クリア</button><button id="help">使い方</button></div>
+</div></header>
+<main>
+<div class="bar intro"><p>案件を上から優先順に並べます。上限を超える最初の案件から先は、まとめて見送ります。</p><button id="example">40 SPの例で試す</button></div>
+<div class="workspace ">
+<section id="inputPanel" class="panel" aria-label="入力"><div id="work"></div></section>
+<section class="panel" id="resultPanel" aria-label="結果">
+<div id="result" tabindex="-1"></div>
+<div id="output" hidden><div class="row"><button id="copyText" class="primary">結果をコピー</button><button id="download">保存</button></div><small id="outNote"></small></div>
+</section></div>
+<footer>
+  <span>
+    <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
+    <span>toolbox by t15</span>
+  </span>
+  <span>v1.0.0</span>
+  <script>
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      document.getElementById('toolbox-home').hidden = false;
+    }
+  </script>
+</footer>
+</main>
+<dialog id="guide" aria-label="使い方"><h2>スプリントの優先順位の使い方</h2>
+<div class="dialog-body"><p>案件を上から優先順に並べます。上限を超える最初の案件から先は、まとめて見送ります。</p>
+<h3>今週の優先順位を決める</h3>
+<p>同じチームで見積もったストーリーポイント（SP）を使います。まず計画に使える上限を決め、上から優先順に案件を追加します。40 SPは例です。過去の実績や今回の状況から決めてください。SPは相対的な大きさで、人日換算や納期の保証には使えません。</p>
+<p>案件名の欄に表の2列を貼れます（案件名、SPの順。タブ区切り。見出し「案件名」「SP」は省略可）。最大80件、案件名120文字、SPは0〜9999.99。未見積もりを0に置き換えないでください。同名の場合は番号を添えます。Excelの複数行セルは先に1行にしてください。</p>
+<p>Enterで案件名からSP、次の行へ進みます。Ctrl＋Enterで直後に1行追加。番号を押して移動先を選ぶか、ドラッグします。行内でAlt＋↑↓、Alt＋Home／Endも使えます。移動中のEscで中止。1回の移動や貼り付けは1回で取り消せます。</p>
+<h3>割り込みで何が外れるかを見る</h3>
+<p>「40 SPの例で試す」から障害対応を追加すると、合計52 SP。超過は12 SPですが、順番を守り分割も飛ばしもしないため、8と5の計13 SPを見送ります。「迷った2件を比較」で4番目と6番目の5 SPを入れ替えると、合計が同じでも採用する案件が変わります。3つの問いはこのツール独自の話し合い用です。評価は任意で、自動採点はしません。</p>
+<p>「今の案を残す」で上限と順番を最大4案まで記録。最初の割り込み時、保存した案がなければ直前の計画を残します。各行は名前を直しても同じ案件として追跡します。別案件に替えるときは削除して追加してください。移動や見積もりの変更が複数あるとき、比較でわかるのは結果の差です。コピー前に「渡す内容」で案件名と比較元を確認します。</p>
+<h3>使い分けと保存範囲</h3>
+<p>確定分は先頭に並べるか、最初に上限から引いて一覧からも外します。親子の二重計上、着手済みの作業、目標や前提条件は会話で確認してください。複数チームの進捗同期や依存関係の追跡には管理システムを使ってください。</p>
+<p>自動保存は初期オフです。下書きとJSONは過去の案も含む平文です。共有端末では保存せず、保存先と送付先を確認してください。ファイルを複製しても同じツールの下書きは共有される場合があります。案件ごとに分けるには別々のJSONを保管してください。ファイルの移動・ブラウザ変更・履歴削除などで下書きにアクセスできなくなる場合があります。例の編集は「自分の入力にする」まで自動保存の対象外です。</p>
+
+<p>この画面内で処理します。下書きの自動保存は任意です。大切な編集はJSONでも控えてください。JSONの保存対象に未保存の編集があるときは、閉じる前にブラウザが警告する場合があります。保存時にはダウンロードの完了を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。保存ファイルとクリップボードは別途管理してください。</p>
+<h3>制作・ライセンス</h3>
+<p>toolbox by t15 · MIT License（許諾文はHTMLソース内に収録）</p>
+<p>開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はAIに送信しません。ツールは無保証で提供し、作成した計画や業務資料へのクレジットは不要です。</p></div>
+<form method="dialog"><button autofocus>閉じる</button></form></dialog>
+<dialog id="copyDialog" aria-label="手動コピー"><p>ブラウザの設定でコピーできませんでした。選択した内容を Ctrl+C でコピーしてください。</p>
+<textarea id="manual" rows="8" readonly aria-label="コピーする結果"></textarea><form method="dialog"><button>閉じる</button></form></dialog>
+<div role="status" id="toast"></div>
+<noscript>このファイルを使うにはブラウザのJavaScriptを有効にしてください。</noscript>
+<script>
+'use strict';
+// Shared UI primitives. Only literal markup goes into table cells; escape input with h().
+const $ = id => document.getElementById(id);
+const h = x => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt = n => n.toLocaleString('ja-JP');
+const lines = s => s.replace(/\r\n?/g,'\n').split('\n');
+const rawRows = s => lines(s).map((text,i)=>({text,line:i+1})).filter(r=>r.text.trim());
+const assertInput = (ok,msg) => { if(!ok) throw new InputError(msg); };
+class InputError extends Error {}
+const own = (obj,k) => Object.prototype.hasOwnProperty.call(obj,k);
+const validText = (s,max=1000) => typeof s==='string' && s.length<=max && !s.includes('\0');
+const single = (s,max=140) => validText(s,max) && !/[\r\n\t]/.test(s);
+const shape = (item,keys) => item && typeof item==='object' && !Array.isArray(item) &&
+  Object.keys(item).length===keys.length && keys.every(k=>own(item,k));
+const fmtRows = (s,max,width,help) => {
+  const rows=rawRows(s);
+  assertInput(rows.length<=max,`${fmt(max)}行以内に分けてください。`);
+  return rows.map(({text,line})=>{
+    const cols=text.split('\t');
+    assertInput(cols.length===width,`${line}行目は${cols.length}列です。${help}`);
+    return {cols,line};
+  });
+};
+const get=(obj,key)=>key.split('.').reduce((val,k)=>val[k],obj);
+function bind(obj,key,val){
+  const path=key.split('.'), last=path.pop();
+  const target=path.reduce((cur,k)=>cur[k],obj);
+  if(!own(target,last)) throw new Error('Unknown field');
+  target[last]=val;
+}
+const area=(s,k,label,hint,rows=7)=>`<label class="field"><span>${label}</span><textarea autocomplete="off" spellcheck="false" data-bind="${k}" rows="${rows}" placeholder="${h(hint)}">${'\n'+h(get(s,k))}</textarea></label>`;
+const field=(s,k,label,hint='',type='text')=>`<label class="field"><span>${label}</span><input autocomplete="off" data-bind="${k}" type="${type}" value="${h(get(s,k))}" placeholder="${h(hint)}"></label>`;
+const check=(s,k,label)=>`<label><input type="checkbox" data-bind="${k}" ${get(s,k)?'checked':''}>${label}</label>`;
+const choice=(s,k,label,opts)=>`<label class="field"><span>${label}</span><select data-bind="${k}">${opts.map(([v,t])=>`<option value="${h(v)}" ${get(s,k)===v?'selected':''}>${h(t)}</option>`).join('')}</select></label>`;
+const btn=(act,label,i='',extra='')=>`<button type="button" data-act="${act}" data-i="${i}" ${extra}>${label}</button>`;
+const tag=(v,cls='tag')=>`<span class="${cls}">${h(v)}</span>`;
+const note=v=>`<p class="note">${v}</p>`;
+const muted=v=>`<p class="muted">${v}</p>`;
+const stats=(...pairs)=>`<div class="stats">${pairs.map(([label,n])=>`<div>${h(label)}<b>${h(n)}</b></div>`).join('')}</div>`;
+const empty=(msg)=>({html:`<div class="empty">${document.querySelector('.logo').innerHTML}${h(msg)}</div>`});
+function table(head,rows,total=rows.length,cap=150) {
+  if(!rows.length) return '';
+  return `<div class="scroll" tabindex="0" role="region" aria-label="${h(head.join('、'))}"><table><thead><tr>${head.map(x=>`<th scope="col">${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,cap).map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`+
+    (total>cap?muted(`全${fmt(total)}行のうち先頭${cap}行を表示しています。`):'');
+}
+// Formatting marks can obscure a spreadsheet prefix. Preserve ordinary negatives.
+const formulaLike=v=>/^[\s\p{Cf}\p{Cc}]*[=+\-@＝＋－＠]/u.test(v) && !/^-\d+(?:\.\d+)?$/.test(v);
+function safeCell(x){
+  const v=String(x??'').replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu,' ').replaceAll('"','""');
+  const quoted=typeof x!=='number' && formulaLike(v) ? "'"+v : v;
+  return quoted.includes('"')?'"'+quoted+'"':quoted;
+}
+const tsv=rows=>rows.map(row=>row.map(safeCell).join('\t')).join('\r\n');
+function download(name,body,type='text/plain;charset=utf-8'){
+  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([body],{type}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+let clock;
+function notify(msg){
+  $('toast').textContent=msg;
+  clearTimeout(clock);clock=setTimeout(()=>$('toast').textContent='',4000);
+}
+async function copy(value){
+  try {await navigator.clipboard.writeText(value);notify('コピーしました。')}
+  catch { $('manual').value=value;$('copyDialog').showModal();$('manual').select(); }
+}
+// Editor for the third round. A transaction is a whole gesture, even across many rows.
+function start(app){
+  let state=app.fresh(), result={}, editing=null, example=false, revision=0, savedExample='';
+  const past=[], future=[], original=JSON.stringify(state);
+  const isBlank=()=>JSON.stringify(state)===original;
+  function remember(stack){
+    stack.push({data:JSON.stringify(state),example});
+    let size=0;
+    for(let i=stack.length-1;i>=0;i--){
+      size+=stack[i].data.length;
+      if(stack.length-i>25||(size>3500000&&i<stack.length-1)){stack.splice(0,i+1);break}
+    }
+  }
+  function mark(){remember(past);future.length=0}
+  function paint(form=true,reason=''){
+    revision++;
+    $('manual').value='';
+    $('undo').disabled=!past.length;
+    $('redo').disabled=!future.length;
+    $('clear').disabled=isBlank();
+    const old=$('result');
+    const opened=[...old.querySelectorAll('details[open][id]')].map(d=>d.id);
+    if(form)$('work').innerHTML=app.form(state);
+    result={};$('output').hidden=true;
+    try{
+      result=app.report(state);
+      old.innerHTML=result.html;
+      for(const id of opened)if($(id))$(id).open=true;
+      if(result.text){
+        $('output').hidden=false;
+        $('download').textContent=result.tsv?'TSVを保存':'TXTを保存';
+        $('copyText').textContent=result.copy||'結果をコピー';
+        $('outNote').textContent=result.info||(result.tsv?'全件をタブ区切りで出力します。数式になり得るセルの先頭に引用符を付けます。':'テキストとして出力します。表計算に貼る場合は変換や数式化に注意してください。');
+      }
+    }catch(e){
+      if(!(e instanceof InputError))throw e;
+      old.innerHTML=`<p class="issue" role="alert">${h(e.message)}</p>`;
+    }
+    app.after?.(state,result,reason,form);
+    app.storage?.changed(reason);
+  }
+  function focus(node){
+    if(!node||!node.isConnected)return;
+    node.focus({preventScroll:true});
+    node.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function replace(next,reason,asExample=false){
+    mark();state=next;example=asExample;editing=null;
+    paint(true,reason);
+  }
+  function undo(redo){
+    const stack=redo?future:past;
+    if(!stack.length)return;
+    remember(redo?past:future);
+    const prev=stack.pop();
+    state=JSON.parse(prev.data);example=prev.example;editing=null;
+    paint(true,redo?'redo':'undo');
+    notify(redo?'やり直しました':'元に戻しました');
+  }
+  function act(action,i,el){
+    if(!app.actions||!own(app.actions,action))return;
+    const next=structuredClone(state);
+    try{
+      if(app.actions[action](next,i,el)===false)return;
+    }catch(err){
+      if(!(err instanceof InputError))throw err;
+      notify(err.message);return;
+    }
+    if(JSON.stringify(next)!==JSON.stringify(state))replace(next,action,example);
+    const target=app.focusAfter?.(action,i,state,el);
+    focus(target||[...document.querySelectorAll('[data-act]:not(:disabled)')].find(b=>
+      b.dataset.act===action&&Number(b.dataset.i)===i)||$('result'));
+  }
+  const api={
+    state:()=>state, rev:()=>revision, sample:()=>example,
+    pristine:()=>isBlank()||(example&&JSON.stringify(state)===savedExample),
+    act,replace,focus,refresh:()=>paint(true,'refresh')
+  };
+  $('work').addEventListener('input',e=>{
+    const el=e.target,k=el.dataset.bind;
+    if(!k)return;
+    if(editing!==el||['checkbox','date','time'].includes(el.type)||el.tagName==='SELECT')mark();
+    editing=el;
+    bind(state,k,el.type==='checkbox'?el.checked:el.value);
+    app.onInput?.(state,k);
+    paint(false,k);
+  });
+  $('work').addEventListener('focusout',()=>editing=null);
+  $('work').addEventListener('paste',()=>editing=null);
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||
+       document.querySelector('dialog[open]')||e.target.closest('input,textarea,select'))return;
+    const k=e.key.toLowerCase();
+    if(k==='z'||k==='y'){e.preventDefault();undo(k==='y'||e.shiftKey)}
+  });
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('button');
+    if(!el||el.disabled||e.defaultPrevented)return;
+    const a=el.dataset.act||el.id;
+    if(a==='help')return $('guide').showModal();
+    if(a==='copyText'&&result.text)return copy(result.text);
+    if(a==='download'&&result.text)return download(meta.id+(result.tsv?'.tsv':'.txt'),(result.tsv?'\ufeff':'')+result.text);
+    if(a==='undo'||a==='redo')return undo(a==='redo');
+    if(a==='example'||a==='clear'){
+      const sample=a==='example';
+      const message=sample?'今の入力を架空の例に置き換えますか？':app.storage?.clearMessage()||'すべての入力を消しますか？';
+      if(!isBlank()&&!confirm(message))return;
+      const next=sample?app.example():app.fresh();
+      if(sample)savedExample=JSON.stringify(next);
+      return replace(next,a,sample);
+    }
+    if(el.dataset.act)act(a,Number(el.dataset.i),el);
+  });
+  app.mount?.(api);
+  paint(true,'init');
+}
+
+const meta = {"id": "sprint"};
+// Points are stored as the user's strings. Use hundredths for exact comparisons.
+const maxStories=80, maxPlans=4;
+const points=n=>fmt(n/100);
+const sp=n=>points(n)+' SP';
+function units(raw){
+  const str=raw.normalize('NFKC').trim();
+  if(!/^\d{1,4}(?:\.\d{1,2})?$/.test(str))return null;
+  const [a,b='']=str.split('.');
+  return Number(a)*100+Number(b.padEnd(2,'0'));
+}
+const blankRow=id=>({id,name:'',size:''});
+const freshPlan=()=>({cap:'40',items:[blankRow(1)],seq:1,snapshots:[],ref:-1});
+const untouched=items=>items.length===1&&!items[0].name&&!items[0].size;
+function evaluatePlan({cap,items}){
+  const limit=units(cap),names=new Set();
+  let sum=0,used=0,cut=items.length,error=limit===null?'上限を0〜9999.99 SPで入力してください。':'';
+  const rows=items.map(({id,name,size},i)=>{
+    const cost=units(size),label=name.trim();
+    const issue=!label?'案件名を入力してください。':names.has(label)?'同名の案件があります。番号などで区別してください。':
+      cost===null?'SPを0〜9999.99で入力してください。小数は2桁までです。':'';
+    names.add(label);
+    if(issue&&!error)error=(i+1)+'番目の'+issue;
+    if(!error){
+      sum+=cost;
+      if(sum>limit)cut=Math.min(cut,i);
+      if(i<cut)used=sum;
+    }
+    return {id,label,cost,issue,total:error?null:sum,inside:!error&&i<cut};
+  });
+  return {rows,error,limit,used,sum,cut,free:limit-used,over:Math.max(0,sum-limit),later:sum-used};
+}
+function validSprint(s){
+  if(!shape(s,['cap','items','seq','snapshots','ref'])||!Number.isSafeInteger(s.seq)||s.seq<1||s.seq>1e9||
+     !Array.isArray(s.snapshots)||s.snapshots.length>maxPlans||!Number.isInteger(s.ref)||
+     s.ref< -1||s.ref>=s.snapshots.length)return false;
+  const validList=p=>single(p.cap,10)&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=maxStories&&
+    p.items.every(t=>shape(t,['id','name','size'])&&Number.isInteger(t.id)&&t.id>0&&t.id<=s.seq&&
+      single(t.name,120)&&single(t.size,10))&&new Set(p.items.map(t=>t.id)).size===p.items.length;
+  return validList(s)&&s.snapshots.every(p=>shape(p,['cap','items','label'])&&single(p.label,32)&&p.label.trim()&&
+    validList(p)&&!evaluatePlan(p).error)&&new Set(s.snapshots.map(x=>x.label.trim())).size===s.snapshots.length;
+}
+function savePlan(s,label){
+  const p=evaluatePlan(s);
+  assertInput(!p.error,p.error);
+  assertInput(s.snapshots.length<maxPlans,'案は4つまでです。比較を終えた案を削除してください。');
+  label=label.trim();
+  assertInput(label&&single(label,32)&&!s.snapshots.some(x=>x.label.trim()===label),'他の案と区別できる名前を32文字以内で付けてください。');
+  s.ref=s.snapshots.push({label,cap:s.cap,items:structuredClone(s.items)})-1;
+}
+function exampleSprint(){
+  const s=freshPlan();
+  s.items=[['ログインの安定化',8],['請求書の再発行',13],['検索条件の保存',5],['通知設定の見直し',8],['履歴の絞り込み',5]]
+    .map(([name,size],i)=>({id:i+1,name,size:String(size)}));
+  s.seq=s.items.length;
+  savePlan(s,'当初の計画');
+  return s;
+}
+function addStories(s,pos,items){
+  if(untouched(s.items)){pos=0;s.items=[]}
+  assertInput(s.items.length+items.length<=maxStories,'案件は80件までです。');
+  s.items.splice(pos,0,...items.map(({name,size})=>({id:++s.seq,name,size})));
+}
+function moveStory(s,from,to){
+  s.items.splice(to,0,s.items.splice(from,1)[0]);
+}
+function swapStories(s,a,b){
+  [s.items[a],s.items[b]]=[s.items[b],s.items[a]];
+}
+function parseStories(raw,s){
+  const input=rawRows(raw);
+  if(/^(案件名?|項目名?|タイトル|要約|summary|name)\s*\t\s*(SP|ポイント|ストーリーポイント|story points?)\s*$/i.test(input[0]?.text.trim()))input.shift();
+  assertInput(input.length,'表の「案件名」「SP」の2列をタブ区切りで貼り付けてください。');
+  const names=new Set(s.items.map(t=>t.name.trim()));
+  return input.map(({line,text})=>{
+    const fields=text.split('\t').map(x=>x.trim()),[name,size]=fields;
+    assertInput(fields.length===2&&single(name,120)&&name&&single(size,10)&&units(size)!==null,
+      line+'行目を確認してください。案件名（120字以内）とSP（0〜9999.99）の2列で貼り付けます。');
+    assertInput(!names.has(name),line+'行目の案件名が重なっています。番号などで区別してください。');
+    names.add(name);return {name,size};
+  });
+}
+const storyText=t=>t.label+'（'+sp(t.cost)+'）';
+function delta(before,after){
+  const old=new Map(before.rows.map((x,i)=>[x.id,{...x,i}]));
+  const next=new Map(after.rows.map(x=>[x.id,x]));
+  const pushed=[],included=[],removed=[],edits=[],addedLater=[];
+  let reordered=false;
+  after.rows.forEach((x,i)=>{
+    const prev=old.get(x.id);
+    if(x.inside&&!prev?.inside)included.push(storyText(x));
+    if(!x.inside&&prev?.inside)pushed.push(storyText(x));
+    if(!prev&&!x.inside)addedLater.push(storyText(x));
+    if(prev&&(prev.cost!==x.cost||prev.label!==x.label))edits.push(storyText(prev)+' → '+storyText(x));
+    if(prev&&prev.i!==i)reordered=true;
+  });
+  before.rows.filter(t=>!next.has(t.id)).forEach(t=>removed.push(storyText(t)+(t.inside?'・採用から':'・見送りから')));
+  const changes=[['見送りへ',pushed],['新たに採用',included],['追加して見送り',addedLater],['削除',removed],['名前・SP変更',edits]]
+    .filter(([,v])=>v.length);
+  if(before.limit!==after.limit)changes.push(['上限変更',[sp(before.limit)+' → '+sp(after.limit)]]);
+  if(!changes.length&&reordered)changes.push(['順番のみ変更',['採用する案件は同じです']]);
+  return changes;
+}
+function changeView(changes){
+  return changes.map(([k,list])=>`<div class="change"><b>${k}</b><span>${list.map(h).join('<br>')}</span></div>`).join('')||
+    muted('比較元と同じ計画です。');
+}
+function comparePlan(s,p){
+  const saved=s.snapshots[s.ref];
+  if(!saved)return {html:'',lines:[]};
+  const before=evaluatePlan(saved),changes=delta(before,p);
+  const headline=`「${saved.label}」と比較`;
+  const total=`採用 ${sp(before.used)} → ${sp(p.used)}`;
+  return {
+    html:`<section class="comparison"><h3>${h(headline)}</h3><p>${total}</p>${changeView(changes)}</section>`,
+    lines:['',headline,total,...(changes.length?changes.map(([n,v])=>n+'　'+v.join('、')):['比較元と同じ計画です。'])]
+  };
+}
+function sprintReport(s){
+  const p=evaluatePlan(s);
+  if(untouched(s.items)&&p.limit!==null)return {html:`<h2>今回の計画</h2><div class="capacity"><p>上限</p><b>${sp(p.limit)}</b>
+    <div class="meter"></div><p>案件を入れると採用範囲が決まります。</p></div>
+    <h3>割り込みを検討するとき</h3><ol class="steps"><li>現在の案を残す</li><li>追加する案件を入れて、外れる案件を確認</li><li>順番を調整して計画をコピー</li></ol>`,p};
+  if(p.error)return {html:`<h2>今回の計画</h2><p class="issue" role="alert">${h(p.error)}</p>${muted('入力がそろうまで採用範囲と出力を保留します。')}`,p};
+  const diff=comparePlan(s,p),hold=p.rows.slice(p.cut);
+  const line=`採用 ${sp(p.used)} / 上限 ${sp(p.limit)}　残り ${sp(p.free)}`;
+  const total=`希望の合計 ${sp(p.sum)}　超過 ${sp(p.over)}　見送り ${sp(p.later)}`;
+  const list=p.rows.map((t,i)=>`${i+1}. ${storyText(t)}`);
+  const text=['スプリント計画（優先順）',line,total,'','採用（'+p.cut+'件）',...list.slice(0,p.cut),
+    '','見送り（'+hold.length+'件）',...list.slice(p.cut),...diff.lines].join('\n');
+  const bars=p.rows.slice(0,p.cut).filter(x=>x.cost).map((t,i)=>`<span style="width:${100*t.cost/p.limit}%" title="${h(storyText(t))}"></span>`).join('');
+  return {p,text,copy:'計画をコピー',info:'優先順、採用と見送り、表示中の比較を含みます。案件名を確認してください。',
+    html:`<div class="bar"><h2>今回の計画</h2><span class="tag">上から ${p.cut} 件を採用</span></div>
+    <div class="capacity"><div class="bar"><div><b>${points(p.used)}</b> / ${sp(p.limit)}</div><strong>残り ${sp(p.free)}</strong></div>
+    <div class="meter" aria-hidden="true">${bars}</div>
+    <div class="figures"><span>希望の合計<b>${sp(p.sum)}</b></span><span>超過<b>${sp(p.over)}</b></span><span>見送り<b>${sp(p.later)}</b></span></div></div>
+    ${hold.length?`<div class="hold"><h3>${p.cut+1}番目から ${hold.length}件を見送り</h3>
+      <p>残り ${sp(p.free)} に、次の ${sp(hold[0].cost)} は入りません。</p>
+      ${hold.slice(0,3).map((t,j)=>`<button data-jump="${p.cut+j}"><span>${h(t.label)}</span><b>${sp(t.cost)}</b></button>`).join('')}
+      ${hold.length>3?muted('ほか '+(hold.length-3)+' 件。全文は下のプレビューで確認できます。'):''}</div>`:note('すべての案件が入ります。')}
+    ${diff.html}
+    <details id="preview"><summary>渡す内容を確認する</summary><pre tabindex="0">${h(text)}</pre></details>`};
+}
+const findField=k=>document.querySelector('[data-bind="'+k+'"]');
+const nameField=i=>findField('items.'+i+'.name');
+function storyEditor(s){
+  return `<div class="bar capline"><label>上限 <input data-bind="cap" maxlength="10" aria-label="上限 SP" inputmode="decimal" autocomplete="off" value="${h(s.cap)}"> SP</label>
+    <div class="row"><button id="bulk">表から追加</button><button class="primary" id="insertUrgent">＋ 割り込み</button></div></div>
+    <div class="bar"><h2>優先順位</h2><small>番号をドラッグ、または押して移動</small></div>
+    <div class="board"><div class="headings" aria-hidden="true"><span>順番</span><span>案件名</span><span>SP</span><span>累計</span><span>今回</span></div>
+    <div id="stories">${s.items.map(({name,size},i)=>`<div class="story" data-index="${i}">
+      <button class="handle" data-index="${i}" aria-label="${i+1}番目を移動" title="移動先を選択 ・ Alt＋↑↓ でも移動"><i aria-hidden="true"></i>${i+1}</button>
+      <input class="name" value="${h(name)}" aria-label="${i+1}番目の案件名" data-bind="items.${i}.name" maxlength="120" placeholder="例　検索条件の保存" autocomplete="off">
+      <input class="size" value="${h(size)}" inputmode="decimal" aria-label="${i+1}番目のSP" data-bind="items.${i}.size" maxlength="10" placeholder="5" autocomplete="off">
+      <span class="subtotal"></span><span class="status"></span>
+      ${btn('remove','×',i,`class="remove" aria-label="${i+1}番目を削除" title="削除"`)}
+    </div>`).join('')}</div></div>
+    <div class="bar editing">${btn('add','＋ 案件を追加')}<button id="weigh">迷った2件を比較</button></div>
+    <section class="alternatives"><div class="bar"><h3>別の案を試す</h3><button id="remember">今の案を残す</button></div>
+    ${!s.snapshots.length?muted('今の案を残すと、順番を変えたときに外れる案件がわかります。'):
+      `<div class="row"><label>比較元<select id="reference">${[['-1','比較しない'],...s.snapshots.map((x,i)=>[i,x.label])].map(([v,label])=>`<option value="${v}" ${s.ref===Number(v)?'selected':''}>${h(label)}</option>`).join('')}</select></label>
+      ${btn('restore','この案に戻す',s.ref,s.ref<0?'disabled':'')}${btn('forget','削除',s.ref,'class="subtle" '+(s.ref<0?'disabled':''))}</div>`}
+    </section>`;
+}
+function paintBoard(s,{p}){
+  const ok=!p.error;
+  [...$('stories').children].forEach((row,i)=>{
+    const t=p.rows[i];
+    row.classList.toggle('divider',ok&&i===p.cut);
+    row.classList.toggle('deferred',ok&&!t.inside);
+    row.querySelector('.subtotal').textContent=t.total===null?'—':points(t.total);
+    row.querySelector('.status').textContent=!ok?'—':t.inside?'採用':'見送り';
+    row.querySelector('.handle').disabled=s.items.length===1;
+    row.querySelector('.remove').disabled=untouched(s.items);
+  });
+  $('weigh').disabled=!ok||s.items.length<2;
+  $('remember').disabled=!ok||s.snapshots.length>=maxPlans;
+  $('insertUrgent').disabled=!ok||s.items.length>=maxStories;
+  $('goResult').textContent=ok?`採用 ${points(p.used)} / ${sp(p.limit)} ・ 見送り ${p.rows.length-p.cut}件 ↓`:'計画を確認 ↓';
+  $('revert').disabled=$('undo').disabled;
+  $('testInterrupt').hidden=!app.isDemo()||!ok||s.items.some(t=>t.name==='緊急の障害対応')||s.items.length>=maxStories;
+}
+const app={
+  fresh:freshPlan,example:exampleSprint,valid:validSprint,form:storyEditor,report:sprintReport,after:paintBoard,
+  actions:{
+    add(s){addStories(s,s.items.length,[blankRow()])},
+    insert(s,i){addStories(s,i+1,[blankRow()])},
+    batch(s,i,{items}){addStories(s,i,items)},
+    urgent(s,i,{items}){
+      if(!s.snapshots.length)savePlan(s,'割り込み前');
+      addStories(s,i,items);
+    },
+    remove(s,i){
+      s.items.splice(i,1);
+      if(!s.items.length)s.items.push(blankRow(++s.seq));
+    },
+    move(s,i,{to}){moveStory(s,i,to)},
+    swap(s,i,{to}){swapStories(s,i,to)},
+    record(s,i,{label}){savePlan(s,label)},
+    compare(s,i){s.ref=i},
+    restore(s,i){
+      const snap=s.snapshots[i];
+      if(!confirm('現在の案件と上限を「'+snap.label+'」に戻しますか？'))return false;
+      s.items=structuredClone(snap.items);s.cap=snap.cap;
+    },
+    forget(s,i){
+      if(!confirm('保存した「'+s.snapshots[i].label+'」を削除しますか？ 現在の計画は残ります。'))return false;
+      s.snapshots.splice(i,1);s.ref=s.snapshots.length-1;
+    }
+  },
+  focusAfter(action,i,s,el){
+    if(action==='move'||action==='swap')return document.querySelector(`.handle[data-index="${el.to}"]`);
+    if(action==='add')return nameField(s.items.length-1);
+    if(action==='insert')return nameField(i+1);
+    if(['urgent','batch','remove'].includes(action))return nameField(Math.min(i,s.items.length-1));
+    if(['record','forget','compare','restore'].includes(action))return $('reference')||$('remember');
+  },
+  mount(api){
+    guardPaste();
+    app.isDemo=api.sample;
+    app.storage=sprintDraft(api);
+    sprintControls(api);
+  }
+};
+
+function sprintControls(api){
+  const work=$('work');
+  document.body.insertAdjacentHTML('beforeend',`
+    <dialog id="changes" aria-labelledby="heading">
+      <h2 id="heading"></h2><div id="dialogFields" class="stack"></div>
+      <p id="message" role="status"></p>
+      <div class="bar"><button id="cancel">キャンセル</button><button id="apply" class="primary">追加</button></div>
+    </dialog>
+    <div id="ghost" hidden></div>`);
+  document.querySelector('.workspace').insertAdjacentHTML('beforebegin',`<div id="quick">
+    <button id="goResult"></button><button id="revert">元に戻す</button></div>`);
+  $('inputPanel').insertAdjacentHTML('afterbegin','<button id="testInterrupt" hidden>例の続き　＋ 緊急の障害対応を先頭に（13 SP）</button>');
+  $('goResult').onclick=()=>api.focus($('result'));
+  $('revert').onclick=()=>$('undo').click();
+  $('testInterrupt').onclick=()=>api.act('urgent',0,{items:[{name:'緊急の障害対応',size:'13'}]});
+  const modal=$('changes'),fields=$('dialogFields');
+  function open(title,contents,label,validate){
+    $('heading').textContent=title;
+    fields.innerHTML=contents;
+    $('apply').hidden=!label;
+    $('apply').textContent=label;
+    function preview(){
+      $('message').className='muted';$('message').textContent='';
+      $('apply').disabled=false;
+      try{return validate?.()}catch(e){
+        if(!(e instanceof InputError))throw e;
+        $('message').className='issue';$('message').textContent=e.message;
+        $('apply').disabled=true;
+      }
+    }
+    fields.oninput=preview;
+    $('apply').onclick=()=>{
+      const run=preview();
+      if(run){modal.close();run()}
+    };
+    $('cancel').onclick=()=>modal.close();
+    modal.onclose=()=>{fields.textContent='';$('message').textContent='';fields.oninput=null;$('apply').onclick=null};
+    preview();modal.showModal();fields.querySelector('input,textarea,select,button:not(:disabled)')?.focus();
+  }
+  function positions(list,start){
+    const opts=list.map((x,i)=>[i,(i+1)+'番目　'+x.name+' の前']);
+    if(!untouched(list))opts.push([list.length,'末尾']);
+    return `<label class="field"><span>入れる位置</span><select id="position">${opts.map(([i,t])=>
+      `<option value="${i}" ${i===start?'selected':''}>${h(t)}</option>`).join('')}</select></label>`;
+  }
+  function showAdd(urgent,raw='',at){
+    const s=api.state();
+    open(urgent?'割り込みを試す':'表からまとめて追加',
+      (urgent?`<div class="fields"><label class="field">案件名<input id="urgentName" autocomplete="off" maxlength="120" placeholder="緊急の障害対応"></label>
+      <label class="field">SP<input id="urgentSize" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="13"></label></div>`:
+      `<label class="field"><span>案件名・SPの2列（タブ区切り、見出しは任意）</span>
+      <textarea rows="6" id="batch" spellcheck="false" autocomplete="off" placeholder="検索条件の保存&#9;5&#10;履歴の絞り込み&#9;8">${'\n'+h(raw)}</textarea></label>`)
+      +positions(s.items,at??(urgent?0:s.items.length))
+      +muted(urgent?(s.ref>=0?'比較元は「'+h(s.snapshots[s.ref].label)+'」のままです。':s.snapshots.length?'案の比較はオフです。':'追加する前の案を比較元に残します。'):'追加するまで下書きには含みません。'),
+      urgent?'割り込みを入れる':'まとめて追加',()=>{
+        const pos=Number($('position').value);
+        if(urgent?(!$('urgentName').value||!$('urgentSize').value):!$('batch').value.trim()){
+          $('apply').disabled=true;return;
+        }
+        const items=parseStories(urgent?$('urgentName').value+'\t'+$('urgentSize').value:$('batch').value,s);
+        const updated=structuredClone(s);
+        addStories(updated,pos,items);
+        const p=evaluatePlan(updated);
+        $('message').textContent=items.length+'件 ・ '+sp(items.reduce((n,x)=>n+units(x.size),0))+
+          (p.error?'':` 追加後の採用 ${sp(p.used)} ・ 見送り ${p.rows.length-p.cut}件`);
+        return ()=>api.act(urgent?'urgent':'batch',pos,{items});
+      });
+  }
+  function remember(){
+    const s=api.state();
+    let n=1;
+    while(s.snapshots.some(p=>p.label==='案 '+n))n++;
+    open('今の案を比較元に残す',`<label class="field"><span>案の名前</span><input id="planName" maxlength="32" autocomplete="off" value="案 ${n}"></label>
+      ${muted('上限と案件の順番・SPを控えます。最大4案。閉じる前にJSON保存か自動保存を確認してください。')}`,'案を残す',()=>{
+      const label=$('planName').value;
+      savePlan(structuredClone(s),label);
+      return ()=>api.act('record',0,{label});
+    });
+    $('planName').select();
+  }
+  function compare(){
+    const s=api.state(),p=evaluatePlan(s);
+    const right=Math.min(p.rows.length-1,Math.max(1,p.cut));
+    const pick=(key,start,title)=>`<label class="field"><span>${title}</span><select id="${key}">${p.rows.map((x,i)=>`<option value="${i}" ${i===start?'selected':''}>${i+1}. ${h(storyText(x))}</option>`).join('')}</select></label>`;
+    const prompts=['利用者にとって価値が大きいのは？','1スプリント遅れる影響が大きいのは？','見込んだ効果の根拠が確かなのは？'];
+    let pair='';
+    open('どちらを先にする？',`<div class="fields">${pick('left',right-1,'A')+pick('right',right,'B')}</div>
+      <div id="pairCaption"></div>
+      <div id="questions">${prompts.map((q,i)=>`<fieldset><legend>${q}</legend><div class="row">${['A','B','同程度','未評価'].map((v,j)=>`<label><input type="radio" name="q${i}" value="${v}" ${j===3?'checked':''}>${v}</label>`).join('')}</div></fieldset>`).join('')}</div>
+      <div id="outlook"></div>${muted('回答はこの場だけの相談用です。入れ替えると、選んだ2件の位置だけが変わります。')}`,
+      '2件を入れ替える',()=>{
+        const a=Number($('left').value),b=Number($('right').value);
+        const key=a+'-'+b;
+        if(key!==pair){
+          pair=key;
+          for(const radio of fields.querySelectorAll('[value="未評価"]'))radio.checked=true;
+        }
+        $('questions').hidden=a===b;
+        $('pairCaption').textContent='';$('outlook').textContent='';
+        assertInput(a!==b,'別の案件を選んでください。');
+        $('pairCaption').innerHTML=[a,b].map((i,j)=>`<p><b>${j?'B':'A'}</b>　${h(storyText(p.rows[i]))} ・ ${p.rows[i].inside?'採用':'見送り'}</p>`).join('');
+        const trial=structuredClone(s);
+        swapStories(trial,a,b);
+        const next=evaluatePlan(trial);
+        $('outlook').innerHTML=`<h3>入れ替えた場合　採用 ${sp(p.used)} → ${sp(next.used)}</h3>${changeView(delta(p,next))}`;
+        return ()=>api.act('swap',a,{to:b});
+      });
+  }
+  function move(i,to){
+    if(i===to)return;
+    api.act('move',i,{to});
+    notify(`${i+1}番目 → ${to+1}番目に移動しました`);
+  }
+  function pickRank(i){
+    const list=api.state().items;
+    open((i+1)+'番目の「'+(list[i].name||'空欄')+'」を移動',
+      `<div id="dest">${list.map((t,j)=>`<button data-to="${j}" ${i===j?'disabled':''}><b>${j+1}番目</b>
+        <span>${i===j?'現在の位置':h(t.name||'空欄')+(i<j?' の後':' の前')}</span></button>`).join('')}</div>`,'');
+    $('dest').onclick=e=>{
+      const target=e.target.closest('[data-to]');
+      if(target){modal.close();move(i,Number(target.dataset.to))}
+    };
+  }
+  work.addEventListener('change',e=>{if(e.target.id==='reference')api.act('compare',Number(e.target.value))});
+  work.addEventListener('paste',e=>{
+    if(!e.target.matches('.name'))return;
+    const raw=e.clipboardData?.getData('text/plain')||'';
+    if(!/[\t\r\n]/.test(raw))return;
+    e.preventDefault();
+    const i=Number(e.target.closest('.story').dataset.index),s=api.state(),x=s.items[i];
+    if(x.name||x.size)return showAdd(false,raw,i+1);
+    try{
+      const items=parseStories(raw,s);
+      const next=structuredClone(s);next.items.splice(i,1);
+      addStories(next,i,items);
+      api.replace(next,'paste',api.sample());api.focus(nameField(i));
+    }catch(err){
+      if(!(err instanceof InputError))throw err;
+      showAdd(false,raw,i);
+    }
+  });
+  $('result').addEventListener('click',e=>{
+    const t=e.target.closest('[data-jump]');
+    if(t)api.focus(nameField(Number(t.dataset.jump)));
+  });
+  work.addEventListener('keydown',e=>{
+    const row=e.target.closest('.story');
+    if(!row||e.isComposing||drag)return;
+    const i=Number(row.dataset.index),last=api.state().items.length-1;
+    const dest={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:last};
+    if(e.altKey&&own(dest,e.key)){
+      e.preventDefault();move(i,Math.max(0,Math.min(last,dest[e.key])));
+    }else if(e.key==='Enter'&&e.target.matches('.name,.size')){
+      e.preventDefault();
+      if(!e.ctrlKey&&e.target.matches('.name'))api.focus(row.querySelector('.size'));
+      else if(e.ctrlKey||i===last)api.act('insert',i);
+      else api.focus(nameField(i+1));
+    }
+  });
+// Preview movement on pointer capture, then commit a single edit on release.
+  const ghost=$('ghost');
+  let drag=null,frame=0,suppress=false;
+  function target(){
+    const rows=[...$('stories').children];
+    const dest=rows.findIndex(row=>drag.y<row.getBoundingClientRect().bottom);
+    const to=dest<0?rows.length-1:dest,from=drag.from;
+    if(drag.to!==to){
+      drag.to=to;
+      for(const row of rows)row.classList.remove('before','after');
+      if(to!==from)rows[to].classList.add(to<from?'before':'after');
+      const s=structuredClone(api.state());
+      moveStory(s,from,to);
+      const plan=evaluatePlan(s);
+      ghost.textContent=`${from+1} → ${to+1}番目`+(plan.error?'':`　${plan.rows[to].inside?'採用':'見送り'} ・ 残り ${sp(plan.free)}`);
+    }
+    ghost.style.top=Math.max(10,Math.min(innerHeight-ghost.offsetHeight-8,drag.y-58))+'px';
+    ghost.style.left=Math.max(8,Math.min(innerWidth-ghost.offsetWidth-8,drag.x+14))+'px';
+  }
+  function scroll(){
+    if(!drag?.active)return;
+    const dy=drag.y<64?-14:drag.y>innerHeight-64?14:0;
+    if(dy){window.scrollBy(0,dy);target()}
+    frame=requestAnimationFrame(scroll);
+  }
+  function stop(commit){
+    if(!drag)return;
+    const {active,from,to,el,id,rev,x}=drag;
+    drag=null;cancelAnimationFrame(frame);
+    if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+    if(!active)return;
+    suppress=true;ghost.hidden=true;
+    document.body.classList.remove('dragging');
+    for(const row of $('stories').children)row.classList.remove('moving','before','after');
+    const b=work.getBoundingClientRect();
+    if(commit&&api.rev()===rev&&x>=b.left-36&&x<b.right+36)move(from,to);
+    else notify('移動を取り消しました');
+  }
+  work.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||drag)return;
+    suppress=false;
+    const el=e.target.closest('.handle');
+    if(!el||el.disabled)return;
+    drag={el,id:e.pointerId,from:Number(el.dataset.index),rev:api.rev(),x:e.clientX,y:e.clientY,active:false};
+    el.setPointerCapture(e.pointerId);
+  });
+  work.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.active){
+      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+      drag.active=true;
+      document.body.classList.add('dragging');
+      drag.el.closest('.story').classList.add('moving');ghost.hidden=false;
+      frame=requestAnimationFrame(scroll);
+    }
+    drag.y=e.clientY;drag.x=e.clientX;target();
+  });
+  work.addEventListener('pointerup',e=>{if(e.pointerId===drag?.id)stop(true)});
+  for(const type of ['pointercancel','lostpointercapture'])work.addEventListener(type,e=>{if(e.pointerId===drag?.id)stop(false)});
+  window.addEventListener('blur',()=>stop(false));
+  document.addEventListener('keydown',e=>{if(drag){e.preventDefault();if(e.key==='Escape')stop(false)}},true);
+  work.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.id==='bulk')return showAdd(false);
+    if(button.id==='insertUrgent')return showAdd(true);
+    if(button.id==='remember')return remember();
+    if(button.id==='weigh')return compare();
+    if(!button.matches('.handle'))return;
+    if(!suppress||!e.detail)pickRank(Number(button.dataset.index));
+    suppress=false;
+  });
+}
+
+// A saved sprint is local to this browser. Never silently replace a different revision.
+function sprintDraft(api){
+  const key='onefile-lab.sprint.draft';
+  let expected=null,stored=null,enabled=false,warning='',readable=true,seq=0,backup='',backupLabel='';
+  // Only remember that this navigation entry saw a draft, never the content.
+  let missing=false;
+  function rememberPresence(present){
+    try{
+      const state={...history.state};
+      if((state.oflDraft===key)===present)return;
+      if(present)state.oflDraft=key;
+      else delete state.oflDraft;
+      history.replaceState(state,'');
+    }catch{}
+  }
+  const box=document.createElement('div');
+  box.id='draft';
+  box.innerHTML=`<div class="draftLine"><span id="localInfo" role="status"></span>
+    <div class="row"><button id="adoptDraft">この例を自分の入力にする</button><button id="resumeDraft">下書きを再開</button><button id="retryDraft">保存を再試行</button>
+    <button id="toggleDraft" aria-pressed="false">自動保存をオン</button>
+    <button id="forgetDraft" class="subtle">端末から削除</button></div></div>`;
+  document.querySelector('.intro').after(box);
+  const stringify=()=>JSON.stringify(api.state());
+  const stamp=d=>new Date(d).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const prevent=e=>{e.preventDefault();e.returnValue=true};
+  function inspect(raw){
+    if(raw===null)return null;
+    try{
+      if(raw.length>3000000)return null;
+      const r=JSON.parse(raw);
+      return shape(r,['tool','schema','at','data'])&&r.tool==='sprint'&&r.schema===1&&
+        typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))&&app.valid(r.data)?r:null;
+    }catch{return null}
+  }
+  function read(){
+    try{
+      const raw=localStorage.getItem(key);
+      readable=true;
+      return raw;
+    }catch{
+      readable=false;enabled=false;
+      warning='端末保存が許可されていません。JSONで控えてください。';
+      return undefined;
+    }
+  }
+  function check(){
+    const raw=read();
+    if(raw===undefined)return false;
+    if(missing&&raw===null)return false;
+    if(raw!==expected){
+      missing=false;rememberPresence(raw!==null);
+      enabled=false;
+      expected=raw;stored=inspect(raw);
+      warning='別のタブなどで下書きが変わりました。自動保存を停止し、今の入力を残しました。必要なら先にJSON保存してください。';
+      return false;
+    }
+    return true;
+  }
+  function describe(){
+    const sample=api.sample();
+    const matches=!!stored&&stringify()===JSON.stringify(stored.data);
+    const invalid=expected!==null&&!stored;
+    const last=stored?'最終保存 '+stamp(stored.at):'';
+    let info=warning;
+    if(!readable)info=warning;
+    else if(missing)info='このタブで確認した下書きが見つかりません。自動保存を停止中です。今の入力はJSON保存してから再読込してください。';
+    else if(invalid)info='形式が異なるか壊れた下書きがあります。上書きせず保護しています。';
+    else if(!info&&sample)info='例の編集中は自動保存しません。'+(stored?'下書きは保持しています。':'');
+    else if(!info&&enabled)info='自動保存オン　'+(last||'入力するとこのブラウザに保存します');
+    else if(!info&&stored)info='このブラウザに下書きがあります　'+last;
+    else if(!info)info='自動保存オフ　オンにすると案件と保存した案をこのブラウザに残します。';
+    if(warning&&last)info+=' '+last;
+    $('localInfo').textContent=info;
+    box.classList.toggle('attention',missing||!!warning||invalid||(!enabled&&!!stored));
+    $('adoptDraft').hidden=!sample;
+    $('resumeDraft').hidden=!stored||!readable||(enabled&&!sample&&matches);
+    $('forgetDraft').hidden=expected===null||!readable;
+    $('toggleDraft').hidden=missing||!readable||invalid||(!enabled&&expected!==null)||sample;
+    $('toggleDraft').textContent=enabled?'自動保存を停止':'自動保存をオン';
+    $('toggleDraft').setAttribute('aria-pressed',String(enabled));
+    $('retryDraft').hidden=!missing&&readable&&!(enabled&&warning);
+    $('retryDraft').textContent=missing?'再読込して確認':readable?'保存を再試行':'保存環境を再確認';
+    const valid=app.valid(api.state());
+    $('save').disabled=!valid||stringify()===JSON.stringify(app.fresh());
+    const backedUp=backup===stringify();
+    const dirty=!api.pristine()&&!matches&&!backedUp;
+    $('saveInfo').className=dirty?'warn':'';
+    $('saveInfo').textContent=dirty?(valid?'未保存の変更あり':'未保存・入力を確認'):backedUp?backupLabel:'';
+    if(dirty)window.addEventListener('beforeunload',prevent);
+    else window.removeEventListener('beforeunload',prevent);
+  }
+  function write(){
+    if(!enabled||api.sample()||!check())return;
+    if(stored&&stringify()===JSON.stringify(stored.data)){warning='';return}
+    if(!app.valid(api.state())){warning='未保存です。項目の長さや形式を確認してください。';return}
+    const empty=stringify()===JSON.stringify(app.fresh());
+    const next=empty?null:JSON.stringify({tool:'sprint',schema:1,at:new Date().toISOString(),data:api.state()});
+    try{
+      if(next===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,next);
+      expected=next;stored=inspect(next);warning='';rememberPresence(next!==null);
+      check();
+    }catch{
+      warning='保存できませんでした。容量や権限を確認し、JSONで控えてください。';
+    }
+  }
+  function changed(reason){
+    if(reason==='init'){
+      const raw=read();
+      if(readable){
+        expected=raw;stored=inspect(raw);
+        if(raw!==null)rememberPresence(true);
+        else try{missing=history.state?.oflDraft===key}catch{}
+      }
+    }else if(reason==='clear'&&enabled&&inSample){
+      // Clearing an example does not delete the actual meeting.
+      enabled=false;
+    }else write();
+    inSample=api.sample();
+    describe();
+  }
+  let inSample=false;
+  $('adoptDraft').onclick=()=>{
+    if(enabled&&!confirm('今の例を自分の入力にし、自動保存する下書きも更新しますか？'))return;
+    api.replace(structuredClone(api.state()),'adopt');
+  };
+  $('toggleDraft').onclick=()=>{
+    if(enabled){enabled=false;warning='自動保存を停止しました。'+(stored?'保存済みの下書きは端末に残ります。':'')}
+    else if(check()&&expected===null&&!api.sample()){enabled=true;warning='';write()}
+    describe();
+  };
+  $('retryDraft').onclick=()=>{
+    if(missing){
+      if(!api.pristine()&&!confirm('今の入力は再読込で消えます。必要なJSONの保存を確認しましたか？'))return;
+      location.reload();return;
+    }
+    if(!readable){warning='';check()}
+    else write();
+    describe();
+  };
+  $('resumeDraft').onclick=()=>{
+    if(!check()||!stored)return describe();
+    if(!api.pristine()&&stringify()!==JSON.stringify(stored.data)&&
+       !confirm('今の画面を端末の下書きに置き換えて、自動保存を再開しますか？'))return;
+    if(!check())return describe();
+    enabled=true;warning='';
+    api.replace(structuredClone(stored.data),'resume');
+    notify('下書きを再開しました。自動保存はオンです。');
+  };
+  $('forgetDraft').onclick=()=>{
+    if(!confirm('このブラウザの下書きを削除し、自動保存を停止しますか？ 画面の入力は残ります。'))return;
+    if(!check())return describe();
+    try{
+      localStorage.removeItem(key);
+      enabled=false;expected=null;stored=null;warning='';rememberPresence(false);
+      if(check())notify('端末の下書きを削除しました。');
+    }catch{warning='端末の下書きを削除できませんでした。ブラウザの設定を確認してください。'}
+    describe();
+  };
+  const sync=()=>{check();describe()};
+  window.addEventListener('storage',e=>{if(e.key===null||e.key===key)sync()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+  window.addEventListener('focus',sync);
+  $('save').onclick=()=>{
+    if(!app.valid(api.state()))return;
+    download('sprint.json',JSON.stringify({tool:'sprint',schema:1,data:api.state()},null,2),'application/json');
+    backup=stringify();backupLabel='JSON出力・保存先を確認';describe();
+  };
+  $('load').onclick=()=>$('file').click();
+  $('file').onchange=async e=>{
+    const input=e.target,file=input.files[0],token=++seq,rev=api.rev();
+    input.value='';
+    if(!file)return;
+    try{
+      if(file.size>3000000)throw new Error();
+      const raw=JSON.parse(await file.text());
+      if(token!==seq)return;
+      if(rev!==api.rev())return notify('読込中に編集したため、読込を中止しました。');
+      if(!shape(raw,['tool','schema','data'])||raw.tool!=='sprint'||raw.schema!==1||!app.valid(raw.data))throw new Error();
+      if(!confirm('JSONの内容で現在の入力'+(enabled?'と端末の下書き':'')+'を置き換えますか？'))return;
+      backup=JSON.stringify(raw.data);backupLabel='JSON読込済み';
+      api.replace(raw.data,'import');
+      notify('JSONを読み込みました。');
+    }catch{notify('有効なスプリントのJSONを選んでください。今の入力を保持しました。')}
+  };
+  return {changed,clearMessage:()=>api.sample()?'編集中の例を消しますか？ 端末の下書きは保持します。':enabled?'入力と自動保存中の下書きを消しますか？ 画面上の取消履歴は残ります。':''};
+}
+
+function guardPaste(){
+  // Native maxlength silently truncates a paste. Reject the whole edit instead.
+  // A tool which already handled a table paste owns that validation.
+  document.addEventListener('paste',e=>{
+    const el=e.target;
+    if(e.defaultPrevented||!el.matches('textarea[maxlength],input[maxlength]')||!e.clipboardData)return;
+    const text=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n');
+    const length=el.value.length-(el.selectionEnd-el.selectionStart)+text.length;
+    const issue=el.tagName==='INPUT'&&/[\n\t]/.test(text.replace(/\n+$/,''))?'この欄には1行ずつ貼り付けてください。':
+      length>el.maxLength?fmt(el.maxLength)+'文字を超えるため貼り付けませんでした。内容を短くしてください。':'';
+    if(!issue)return;
+    e.preventDefault();
+    if(el.closest('dialog'))alert(issue);else notify(issue);
+  });
+}
+
+start(app);
+</script></body></html>
