@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="登録不要で使える無料の業務ツール集。スプリントの優先順位を決め、割り込みで見送る案件を比較できます。HTMLを保存すればオフラインでも使えます。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>t15.toolbox｜ブラウザで使える業務ツール集</title>
+  <style>
+    :root {
+      font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
+      color: #17273e;
+      --blue: #2256b5;
+      --text: #465973;
+      --line: #dce3ed;
+      line-height: 1.75;
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p, figure, ul { margin: 0 }
+    body { min-height: 100vh; display: flex; flex-direction: column; overflow-wrap: anywhere }
+    .wrap { width: min(60rem, 90%); margin-inline: auto }
+    svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    a { color: inherit; text-decoration: none }
+    :focus-visible { outline: 3px solid #2671d8; outline-offset: 4px }
+    header { border-bottom: 1px solid var(--line) }
+    header .wrap, footer .wrap, figcaption, li, .deferred {
+      display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+    }
+    header .wrap { min-height: 4.75rem }
+    .brand { display: flex; align-items: center; font: 750 1.55rem/1.25 system-ui, sans-serif; letter-spacing: -.055em }
+    .brand svg { width: 1.85rem; height: 1.85rem; margin-right: .56rem; color: var(--blue) }
+    .brand span { color: var(--blue) }
+    .github { display: inline-flex; align-items: center; gap: .35rem; padding-block: .6rem; color: var(--text); font: 600 .91rem/1.7 system-ui, sans-serif }
+    .github svg { width: 1rem; height: 1rem }
+    .github:hover, summary:hover { color: var(--blue) }
+    main { padding-block: clamp(2rem, 5vw, 3.75rem) 3rem }
+    h1, h2 { line-height: 1.45; letter-spacing: .01em }
+    h1 { font-size: clamp(1.4rem, 3vw, 2rem); word-break: keep-all }
+    .intro, .tool p { text-wrap: pretty }
+    .intro { margin-top: .55rem; color: var(--text) }
+    article {
+      display: grid; grid-template-columns: 1.36fr 1fr; margin-top: 2rem;
+      border: 1px solid #d3deec; border-radius: 1rem; overflow: hidden;
+      box-shadow: 0 3px 10px #233e6708;
+    }
+    .tool { padding: clamp(1.5rem, 3.6vw, 2.6rem); align-self: center }
+    .icon { display: grid; place-items: center; width: 3rem; height: 3rem; background: #eaf1ff; color: var(--blue); border-radius: .8rem }
+    .icon svg { width: 1.7rem; height: 1.7rem }
+    .tool h2 { font-size: clamp(1.26rem, 2.4vw, 1.55rem); margin-block: 1rem .65rem }
+    .tool p { color: var(--text); line-height: 1.85 }
+    .actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: .75rem }
+    .actions a {
+      display: inline-flex; justify-content: center; align-items: center; gap: .55rem;
+      min-height: 2.95rem; padding: .6rem 1.05rem; border: 1px solid #bbc9dd;
+      border-radius: .5rem; font-size: .93rem; font-weight: 650; color: #234774;
+    }
+    .actions a:hover { background: #f1f6ff; border-color: var(--blue) }
+    .actions .open { background: var(--blue); border-color: var(--blue); color: white }
+    .actions .open:hover { background: #164189 }
+    .example {
+      display: grid; place-items: center; padding: 2rem;
+      background: radial-gradient(#dce6f6 .8px, transparent .9px) 0 0 / 14px 14px, #f0f5fd;
+    }
+    figure { width: min(100%, 21rem); padding: 1.1rem 1.25rem; background: white; border: 1px solid #d6e1f2; border-radius: .75rem; box-shadow: 0 4px 14px #2745790c; font-size: .86rem }
+    figcaption { font-weight: 650; flex-wrap: wrap }
+    .amount { font: 600 .8rem/1.5 system-ui, sans-serif; color: var(--text) }
+    .amount b { color: var(--blue); font-size: 1.15rem }
+    .meter { display: flex; gap: 2px; height: .5rem; margin: .6rem 0 .9rem; border-radius: 1rem; overflow: hidden }
+    .meter span { background: var(--blue) }
+    .meter span:nth-child(2) { background: #4373cb }
+    .meter span:nth-child(3) { background: #668ed9 }
+    .meter span:nth-child(4) { background: #91b0ec }
+    .meter span:last-child { background: #e2e9f4 }
+    ul { padding: 0; list-style: none }
+    li { padding-block: .18rem }
+    li::before { content: ""; width: .36rem; height: .68rem; border: solid var(--blue); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); flex-shrink: 0; margin-inline: .2rem .3rem }
+    li span, .deferred span { margin-left: auto; color: var(--text); white-space: nowrap }
+    .deferred { margin-top: .7rem; padding-top: .7rem; border-top: 1px dashed #bdcadb; color: var(--text) }
+    .guide { margin-top: 2.7rem }
+    .guide h2 { font-size: 1.12rem; margin-bottom: .9rem }
+    details { border-top: 1px solid var(--line) }
+    details:last-child { border-bottom: 1px solid var(--line) }
+    summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .8rem; font-size: .96rem; font-weight: 600; padding: 1rem .25rem }
+    summary::-webkit-details-marker { display: none }
+    summary svg { color: #536b8a }
+    summary::after { content: ""; margin: 0 .55rem .3rem auto; width: .5rem; height: .5rem; border: solid #526883; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); flex: none }
+    details[open] summary::after { transform: rotate(225deg); margin-block: .3rem 0 }
+    details p { padding: 0 2.25rem 1rem; max-width: 52rem; font-size: .94rem; color: var(--text) }
+    footer { margin-top: auto; font-size: .8rem; color: #53657c }
+    footer .wrap { flex-wrap: wrap; padding-block: 1rem 2rem }
+    @media (max-width: 60rem) {
+      .tool, .example { padding: 1.5rem }
+      .actions a { padding-inline: .75rem; font-size: .86rem }
+    }
+    @media (max-width: 51rem) {
+      .wrap { width: min(34rem, 91%) }
+      header .wrap { min-height: 4rem }
+      .brand { font-size: 1.3rem }
+      .brand svg { width: 1.55rem }
+      .intro, .tool p { font-size: .94rem }
+      article { grid-template-columns: 1fr; margin-top: 1.5rem }
+      .tool { padding: 1.4rem }
+      .example { padding: 1.25rem }
+      .guide { margin-top: 2rem }
+      details p { padding-inline: .3rem }
+      footer .wrap { flex-direction: column; align-items: flex-start }
+    }
+    @media (max-width: 28rem) {
+      h1 { font-size: clamp(1.17rem, 5.6vw, 1.4rem) }
+      .actions a { width: 100%; font-size: .94rem }
+      .actions { margin-top: 1.2rem }
+      .example { padding: 1rem }
+      figure { padding: .9rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true" stroke-width="2.2"><path d="M9 8V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3"/><rect x="2" y="8" width="24" height="16" rx="3"/><path d="M2 15h24M8 13v5m12-5v5"/></svg>t15<span>.</span>toolbox</div>
+      <a class="github" href="https://github.com/t15/t15.toolbox">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>ブラウザで使える業務ツール集</h1>
+    <p class="intro">無料・登録不要。HTMLを保存すれば、オフラインでも使えます。</p>
+
+    <article aria-labelledby="sprint">
+      <div class="tool">
+        <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12M3 11h8M3 17h4M18 20V8m-4 4 4-4 4 4"/></svg></div>
+        <h2 id="sprint">スプリントの優先順位</h2>
+        <p>案件名とストーリーポイント（SP）を貼り付けて、優先順を決めます。急な割り込みが入ったときは、順番を変えて見送る案件を比較できます。</p>
+        <div class="actions">
+          <a class="open" href="sprint.html">ツールを開く<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a href="sprint.html" download="sprint.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>HTMLをダウンロード</a>
+        </div>
+      </div>
+      <div class="example">
+        <figure>
+          <figcaption>割り込み後の計画例 <span class="amount"><b>39</b> / 40 SP</span></figcaption>
+          <div class="meter" aria-hidden="true">
+            <span style="flex:13"></span><span style="flex:8"></span><span style="flex:13"></span><span style="flex:5"></span><span style="flex:1"></span>
+          </div>
+          <ul aria-label="採用する案件">
+            <li>緊急の障害対応<span>13 SP</span></li>
+            <li>ログインの安定化<span>8 SP</span></li>
+            <li>請求書の再発行<span>13 SP</span></li>
+            <li>検索条件の保存<span>5 SP</span></li>
+          </ul>
+          <p class="deferred">見送り 2件<span>13 SP</span></p>
+        </figure>
+      </div>
+    </article>
+
+    <section class="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">ご利用にあたって</h2>
+      <details>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>オフラインで使うには</summary>
+        <p>「HTMLをダウンロード」で保存したファイルをダブルクリックすると、ブラウザで開きます。インストールは不要です。新しい版を使うときは、もう一度ダウンロードしてください。</p>
+        <p>HTMLファイルに作業内容は含まれません。ブラウザやファイルの場所を変える前に、作業内容をJSONで保存し、移動先で読み込んでください。</p>
+      </details>
+      <details>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>入力データと保存先</summary>
+        <p>入力内容はブラウザ内で処理し、外部サーバーやAIに送信しません。オンラインでページを開くときは配信元のGitHubに接続し、セキュリティのためIPアドレスが記録されます。</p>
+        <p>「スプリントの優先順位」の自動保存は初期設定でオフです。オンにすると、このブラウザに下書きが残ります。同じドメイン（t15.github.io）の別ページからも下書きを読み取れます。共有端末では保存を避けてください。</p>
+        <p>下書きと復元用JSONには過去の案も含まれ、暗号化されません。決定した計画を共有するときは「計画をコピー」を使い、貼り付けた内容を確認してから渡してください。</p>
+      </details>
+      <details>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>利用上の注意</summary>
+        <p>業務データは所属組織のルールに従って扱い、計画を確定する前に結果を確認してください。ツールは無保証で提供しています。GitHubの公開欄には案件名や個人情報、保存したJSONを載せないでください。</p>
+        <p>開発にはOpenAIのChatGPTとCodexを活用しています。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span>toolbox by t15</span><span>© 2026 t15 (t15.toolbox)</span></div>
+  </footer>
+</body>
+</html>
