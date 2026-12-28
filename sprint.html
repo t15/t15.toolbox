@@ -4,6 +4,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>スプリントの優先順位｜t15.toolbox</title>
+<!--
+MIT License
+
+Copyright (c) 2026 t15 (t15.toolbox)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <style>
 :root{--c:#2154a1}
 *{box-sizing:border-box}
@@ -202,13 +225,8 @@ button:active:not(:disabled){transform:translateY(1px)}
   #preview::details-content{display:block;content-visibility:visible}
 }
 
-footer .credits{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;width:100%;padding-top:10px;border-top:1px solid var(--line)}
-footer a,footer summary{color:var(--c);font:inherit;text-underline-offset:3px;cursor:pointer}
-footer details{min-width:0;max-width:100%}
-footer summary{width:fit-content}
-footer details p{max-width:65ch;margin:6px 0}
-footer details[open]{flex-basis:100%}
-footer pre{margin-top:8px;max-width:78ch;overflow-wrap:anywhere;text-wrap:pretty}
+footer{align-items:center}
+footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offset:3px}
 </style></head><body>
 <header><div class="bar">
 <div class="row"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h13M3 10h9M3 16h5M18 20V8m-4 4 4-4 4 4"/></svg></span><h1>スプリントの優先順位</h1></div>
@@ -225,44 +243,16 @@ footer pre{margin-top:8px;max-width:78ch;overflow-wrap:anywhere;text-wrap:pretty
 <div id="output" hidden><div class="row"><button id="copyText" class="primary">結果をコピー</button><button id="download">保存</button></div><small id="outNote"></small></div>
 </section></div>
 <footer>
-  <span>入力内容はブラウザ内で処理します。下書きの自動保存は任意です。大切な編集はJSONでも控えてください。</span>
-  <span>v1.0.0</span>
-  <div class="credits">
-    <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" hidden>ツール一覧（新しいタブ）</a>
-    <script>
-      if (location.protocol === 'https:' || location.protocol === 'http:') {
-        document.getElementById('toolbox-home').hidden = false;
-      }
-    </script>
+  <span>
+    <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
     <span>toolbox by t15</span>
-    <details>
-      <summary>MIT License・制作情報</summary>
-      <p>開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はAIに送信しません。</p>
-      <p>このツールは無保証で提供します。作成した計画や業務資料へのクレジットは不要です。</p>
-      <pre lang="en" tabindex="0">MIT License
-
-Copyright (c) 2026 t15 (t15.toolbox)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</pre>
-    </details>
-  </div>
+  </span>
+  <span>v1.0.0</span>
+  <script>
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      document.getElementById('toolbox-home').hidden = false;
+    }
+  </script>
 </footer>
 </main>
 <dialog id="guide" aria-label="使い方"><h2>スプリントの優先順位の使い方</h2>
@@ -278,7 +268,10 @@ SOFTWARE.
 <p>確定分は先頭に並べるか、最初に上限から引いて一覧からも外します。親子の二重計上、着手済みの作業、目標や前提条件は会話で確認してください。複数チームの進捗同期や依存関係の追跡には管理システムを使ってください。</p>
 <p>自動保存は初期オフです。下書きとJSONは過去の案も含む平文です。共有端末では保存せず、保存先と送付先を確認してください。ファイルを複製しても同じツールの下書きは共有される場合があります。案件ごとに分けるには別々のJSONを保管してください。ファイルの移動・ブラウザ変更・履歴削除などで下書きにアクセスできなくなる場合があります。例の編集は「自分の入力にする」まで自動保存の対象外です。</p>
 
-<p>この画面内で処理します。下書きの自動保存は任意です。大切な編集はJSONでも控えてください。JSONの保存対象に未保存の編集があるときは、閉じる前にブラウザが警告する場合があります。保存時にはダウンロードの完了を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。保存ファイルとクリップボードは別途管理してください。</p></div>
+<p>この画面内で処理します。下書きの自動保存は任意です。大切な編集はJSONでも控えてください。JSONの保存対象に未保存の編集があるときは、閉じる前にブラウザが警告する場合があります。保存時にはダウンロードの完了を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。保存ファイルとクリップボードは別途管理してください。</p>
+<h3>制作・ライセンス</h3>
+<p>toolbox by t15 · MIT License（許諾文はHTMLソース内に収録）</p>
+<p>開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はAIに送信しません。ツールは無保証で提供し、作成した計画や業務資料へのクレジットは不要です。</p></div>
 <form method="dialog"><button autofocus>閉じる</button></form></dialog>
 <dialog id="copyDialog" aria-label="手動コピー"><p>ブラウザの設定でコピーできませんでした。選択した内容を Ctrl+C でコピーしてください。</p>
 <textarea id="manual" rows="8" readonly aria-label="コピーする結果"></textarea><form method="dialog"><button>閉じる</button></form></dialog>
