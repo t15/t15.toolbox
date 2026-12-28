@@ -7,6 +7,29 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>t15.toolbox｜ブラウザで使える業務ツール集</title>
+  <!--
+MIT License
+
+Copyright (c) 2026 t15 (t15.toolbox)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <style>
     :root {
       font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
@@ -32,9 +55,7 @@
     .brand { display: flex; align-items: center; font: 750 1.55rem/1.25 system-ui, sans-serif; letter-spacing: -.055em }
     .brand svg { width: 1.85rem; height: 1.85rem; margin-right: .56rem; color: var(--blue) }
     .brand span { color: var(--blue) }
-    .github { display: inline-flex; align-items: center; gap: .35rem; padding-block: .6rem; color: var(--text); font: 600 .91rem/1.7 system-ui, sans-serif }
-    .github svg { width: 1rem; height: 1rem }
-    .github:hover, summary:hover { color: var(--blue) }
+    summary:hover { color: var(--blue) }
     main { padding-block: clamp(2rem, 5vw, 3.75rem) 3rem }
     h1, h2 { line-height: 1.45; letter-spacing: .01em }
     h1 { font-size: clamp(1.4rem, 3vw, 2rem); word-break: keep-all }
@@ -120,7 +141,6 @@
   <header>
     <div class="wrap">
       <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true" stroke-width="2.2"><path d="M9 8V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3"/><rect x="2" y="8" width="24" height="16" rx="3"/><path d="M2 15h24M8 13v5m12-5v5"/></svg>t15<span>.</span>toolbox</div>
-      <a class="github" href="https://github.com/t15/t15.toolbox">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </div>
   </header>
 
@@ -169,8 +189,9 @@
         <p>下書きと復元用JSONには過去の案も含まれ、暗号化されません。決定した計画を共有するときは「計画をコピー」を使い、貼り付けた内容を確認してから渡してください。</p>
       </details>
       <details>
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>利用上の注意</summary>
-        <p>業務データは所属組織のルールに従って扱い、計画を確定する前に結果を確認してください。ツールは無保証で提供しています。GitHubの公開欄には案件名や個人情報、保存したJSONを載せないでください。</p>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>利用上の注意とライセンス</summary>
+        <p>業務データは所属組織のルールに従って扱い、計画を確定する前に結果を確認してください。ツールは無保証で提供しています。公開の場に案件名や個人情報、保存したJSONを載せないでください。</p>
+        <p>ツールはMITライセンスで提供します。ソフトウェアのコピーや重要な部分には、著作権表示と許諾文を残してください。作成した計画や業務資料へのクレジットは不要です。</p>
         <p>開発にはOpenAIのChatGPTとCodexを活用しています。</p>
       </details>
     </section>
