@@ -112,8 +112,9 @@ dialog h2{font-size:1.24rem}
  .actions{width:100%;gap:6px}
  #sample{margin-right:auto}
  .wrap{width:calc(100% - 24px)}
- .actions button{font-size:.865rem;padding:6px 9px}
- #undo,#redo,#help{width:34px;padding:7px}
+ .actions button{font-size:.865rem;padding:6px 9px;min-height:44px}
+ #undo,#redo,#help{min-width:44px;width:44px;min-height:44px;padding:7px}
+ button.mini{min-height:40px;padding:6px 10px}
  #files .icon{display:none}
  #status{font-size:.82rem;padding:6px 0;min-height:45px}
  #storage{padding-inline:0;font-size:.82rem}
@@ -122,7 +123,7 @@ dialog h2{font-size:1.24rem}
  textarea,select,input{font-size:16px}
  footer.wrap{gap:7px}
 }
-@media(max-width:370px){.actions{gap:4px}.actions button{padding:6px}#sample .icon{display:none}}
+@media(max-width:370px){.actions{gap:4px}.actions button{padding:6px 7px;font-size:.82rem}#undo,#redo,#help{min-width:38px;width:38px}#sample .icon{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #storage.unsaved{color:var(--warn);background:var(--warm);padding-inline:9px}
 #origin,#storage{overflow-wrap:anywhere}
@@ -261,8 +262,14 @@ button.reviewNext{border-color:#ce9551;color:#7b4009;background:var(--warm)}
 button.reviewNext:hover{background:#ffe8bf}
 @media(max-width:530px){
  .deskMain>.row:first-child #pageName{flex-basis:100%}
- .coordinates .row label{min-width:calc(50% - 4px)}
- .coordinates input{padding:6px}
+ #contents .coordinates .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #contents .coordinates label{min-width:0}
+ .coordinates input{padding:6px 8px}
+}
+@media(max-width:440px){
+ .pointReview{grid-template-columns:minmax(0,1fr);gap:8px}
+ .pointReview>.icon{transform:rotate(90deg);justify-self:center}
+ .pointReview .from{padding-top:0}
 }
 </style>
 <style id="showStyles">
