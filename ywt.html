@@ -118,7 +118,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 .intro #example{background:white;border:1px solid var(--c)}
 .panel,dialog{border-radius:16px;box-shadow:0 3px 10px #1d494105}
 #output .primary{min-height:43px;padding:10px 19px}
-@media(max-width:600px){main,header>div{width:94%}input,select,textarea{font-size:16px}header button{font-size:.91rem;padding:6px 9px}header>div{gap:8px}.intro{padding:12px 0}.intro p{font-size:1rem}button{min-height:40px}}
+@media(max-width:600px){main,header>div{width:94%}input,select,textarea{font-size:16px}header h1{font-size:clamp(16px,4.6vw,19px)}header button{min-height:40px;font-size:.82rem;padding:5px 8px}header>div{gap:6px;padding:10px 0}header .row{gap:5px}header #undo svg{display:none}header #saveInfo{font-size:.74rem;padding:1px 6px}.intro{padding:12px 0}.intro p{font-size:1rem}button{min-height:40px}}
+@media(max-width:390px){header button{font-size:.78rem;padding:5px 6px}header .row{gap:4px}}
 @media print{body{background:#fff}header .row+div,dialog{display:none!important}#resultPanel{padding:0;box-shadow:none}}
 .draftLine{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:10px 15px;font-size:.91rem;background:#e4efec;color:#25544b;border-radius:10px;margin-bottom:16px}
 .attention .draftLine{background:#ffeed4;color:#763700}
@@ -174,7 +175,9 @@ button:active:not(:disabled){transform:translateY(1px)}
 :is(#guide,#credits) form{grid-row:1;grid-column:2}
 :is(#guide,#credits) .dialog-body{grid-column:1/-1;overflow:auto;align-self:stretch;margin:0;padding-right:6px}
 @media screen and (min-width:921px) and (min-height:720px){
-  #resultPanel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  #resultPanel{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+  #resultPanel>#result{overflow:auto;min-height:0;padding-right:4px}
+  #resultPanel>#output{flex:none;background:white;padding-top:12px}
 }
 :is(#guide,#credits) h3{color:var(--deep);margin:18px 0 6px}
 footer{align-items:center}
@@ -221,9 +224,17 @@ footer{align-items:center}
   .card textarea{min-height:110px}
   .card .initial{width:30px;height:30px;font-size:1.17rem}
   .history label{flex:1 1 145px}
+  .history select,.last select{max-width:none;width:100%}
   .last,.trial{padding:13px}
   .history button{margin-left:auto}
   .last .field{flex-wrap:wrap}
+}
+@media(max-width:420px){
+  .card{display:block}
+  .card:not(:last-child):before{display:none}
+  .card .initial{float:left;width:26px;height:26px;font-size:1rem;margin:0 8px 6px 0}
+  .card .field>span{min-height:28px;align-items:center}
+  .card textarea{clear:both}
 }
 @media print{
   #inputPanel,.trial,.private,.share>*:not(#excerpt){display:none!important}
