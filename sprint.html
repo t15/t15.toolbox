@@ -237,6 +237,25 @@ button:active:not(:disabled){transform:translateY(1px)}
 }
 
 footer{align-items:center}
+:is(#guide,#credits)[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:12px;align-items:center}
+:is(#guide,#credits) form{grid-row:1;grid-column:2}
+:is(#guide,#credits) .dialog-body{grid-column:1/-1;overflow:auto;align-self:stretch;margin:0;padding-right:6px}
+#showCredits{margin-left:auto;border:0;background:transparent;color:var(--c);text-decoration:underline;text-underline-offset:3px}
+:is(#guide,#credits) h3{color:var(--c);margin:16px 0 6px}
+#credits h3:first-child{margin-top:0}
+#guide .guide-lead{background:var(--pale);border-radius:9px;padding:12px 14px}
+#guide ol,#credits ul{padding-left:1.55em;margin:8px 0}
+#guide li+li,#credits li+li{margin-top:7px}
+#guide li::marker{font-weight:700;color:var(--c)}
+#guide strong{color:#89420a}
+#guide details{border-top:1px solid var(--line)}
+#guide details:first-of-type{margin-top:16px}
+#guide summary{padding:11px 0;line-height:1.55;margin:0}
+#guide details[open]{padding-bottom:14px}
+#guide details p{font-size:.95rem}
+#guide details p+p{margin-top:8px}
+#guide .muted{margin-top:12px}
+
 footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offset:3px}
 </style></head><body>
 <header><div class="bar">
@@ -258,6 +277,7 @@ footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offse
     <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
     <span>toolbox by t15</span>
   </span>
+  <button type="button" id="showCredits" aria-haspopup="dialog">このツールについて</button>
   <span>v1.0.0</span>
   <script>
     if (location.protocol === 'https:' || location.protocol === 'http:') {
@@ -266,24 +286,43 @@ footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offse
   </script>
 </footer>
 </main>
-<dialog id="guide" aria-label="使い方"><div class="bar dialog-head"><h2>スプリントの優先順位の使い方</h2><form method="dialog"><button class="subtle remove" aria-label="閉じる" title="閉じる" autofocus>×</button></form></div>
-<div class="dialog-body"><p>案件を上から優先順に並べます。上限を超える最初の案件から先は、まとめて見送ります。</p>
-<h3>今週の優先順位を決める</h3>
-<p>同じチームで見積もったストーリーポイント（SP）を使います。まず計画に使える上限を決め、上から優先順に案件を追加します。40 SPは例です。過去の実績や今回の状況から決めてください。SPは相対的な大きさで、人日換算や納期の保証には使えません。</p>
-<p>案件名の欄に表の2列を貼れます（案件名、SPの順。タブ区切り。見出し「案件名」「SP」は省略可）。最大80件、案件名120文字、SPは0〜9999.99。未見積もりを0に置き換えないでください。同名の場合は番号を添えます。Excelの複数行セルは先に1行にしてください。</p>
-<p>Enterで案件名からSP、次の行へ進みます。Ctrl＋Enterで直後に1行追加。番号を押して移動先を選ぶか、ドラッグします。行内でAlt＋↑↓、Alt＋Home／Endも使えます。移動中のEscで中止。1回の移動や貼り付けは1回で取り消せます。</p>
-<h3>割り込みで何が外れるかを見る</h3>
-<p>「40 SPの例で試す」から障害対応を追加すると、合計52 SP。超過は12 SPですが、順番を守り分割も飛ばしもしないため、8と5の計13 SPを見送ります。「迷った2件を比較」で4番目と6番目の5 SPを入れ替えると、合計が同じでも採用する案件が変わります。3つの問いはこのツール独自の話し合い用です。評価は任意で、自動採点はしません。</p>
-<p>「今の案を残す」で上限と順番を最大4案まで記録。最初の割り込み時、保存した案がなければ直前の計画を残します。各行は名前を直しても同じ案件として追跡します。別案件に替えるときは削除して追加してください。移動や見積もりの変更が複数あるとき、比較でわかるのは結果の差です。コピー前に「渡す内容」で案件名と比較元を確認します。</p>
-<h3>使い分けと保存範囲</h3>
-<p>確定分は先頭に並べるか、最初に上限から引いて一覧からも外します。親子の二重計上、着手済みの作業、目標や前提条件は会話で確認してください。複数チームの進捗同期や依存関係の追跡には管理システムを使ってください。</p>
-<p>自動保存は初期オフです。下書きとJSONは過去の案も含む平文です。共有端末では保存せず、保存先と送付先を確認してください。ファイルを複製しても同じツールの下書きは共有される場合があります。案件ごとに分けるには別々のJSONを保管してください。ファイルの移動・ブラウザ変更・履歴削除などで下書きにアクセスできなくなる場合があります。例の編集は「自分の入力にする」まで自動保存の対象外です。</p>
-
-<p>この画面内で処理します。下書きの自動保存は任意です。大切な編集はJSONでも控えてください。JSONの保存対象に未保存の編集があるときは、閉じる前にブラウザが警告する場合があります。保存時にはダウンロードの完了を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。保存ファイルとクリップボードは別途管理してください。</p>
-<h3>制作・ライセンス</h3>
-<p>toolbox by t15 · MIT License（許諾文はHTMLソース内に収録）</p>
-<p>開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はAIに送信しません。ツールは無保証で提供し、作成した計画や業務資料へのクレジットは不要です。</p></div>
-<form method="dialog"><button>閉じる</button></form></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">使い方</h2>
+<div class="dialog-body" tabindex="0"><p class="guide-lead">案件を上から順に採用します。上限を超える最初の案件から先は、まとめて見送ります。</p>
+<h3>計画を作る</h3>
+<ol>
+  <li>今回の上限をストーリーポイント（SP）で入力します。</li>
+  <li>案件名とSPを入力し、番号をドラッグするか押して優先順に並べます。</li>
+  <li>「今回の計画」で採用と見送りを確認します。急な依頼は「＋ 割り込み」で追加できます。</li>
+</ol>
+<h3>保存と共有</h3>
+<p>「JSON保存」で作業を残し、「読込」で再開します。<strong>JSONには過去の案も含まれます。</strong> 人に渡すときは「渡す内容を確認する」を開き、「計画をコピー」か「TXTを保存」を使います。</p>
+<details><summary>表からの貼り付けとキー操作</summary>
+<p>案件名の欄に、案件名とSPの2列をタブ区切りで貼り付けられます。見出し「案件名」「SP」は省略できます。Excelの複数行セルは先に1行にしてください。</p>
+<p>Enterで案件名からSP、次の行へ進みます。Ctrl＋Enterで直後に1行追加。行内でAlt＋↑↓、Alt＋Home／Endで移動し、Escで中止できます。移動や貼り付けは1回で取り消せます。</p></details>
+<details><summary>割り込みを試す・案を比較する</summary>
+<p>「40 SPの例で試す」から障害対応を追加すると合計52 SPです。超過は12 SPですが、案件を分割したり飛ばしたりしないため、8と5の計13 SPを見送ります。「迷った2件を比較」で4番目と6番目の5 SPを入れ替えると、同じ合計でも採用する案件が変わります。</p>
+<p>「今の案を残す」で上限と順番を最大4案まで記録できます。初めての割り込みで保存した案がなければ、直前の計画を残します。名前を直しても同じ案件として追跡します。別案件に替えるときは削除して追加してください。</p>
+<p>複数の変更がある場合、比較でわかるのは結果の差です。3つの問いは任意で、自動採点はしません。共有前に案件名と比較元を確認してください。</p></details>
+<details><summary>見積もりの前提と入力上限</summary>
+<p>同じチームの相対的な見積もりを使い、過去の実績や今回の状況から上限を決めます。40 SPは例です。SPを人日換算や納期の保証に使わないでください。</p>
+<p>最大80件、案件名120文字、SPは0〜9999.99です。未見積もりを0に置き換えず、同名の案件には番号を添えてください。</p>
+<p>確定分は先頭に並べるか、上限から引いて一覧からも外します。親子の二重計上、着手済みの作業、前提条件も確認してください。</p></details>
+<details><summary>自動保存と下書きの再開</summary>
+<p>自動保存は初期オフです。オンにすると「下書きを再開」で続けられます。例の編集は「この例を自分の入力にする」まで自動保存されません。JSONを読み込むと今の入力と自動保存中の下書きが置き換わります。</p>
+<p>下書きとJSONは暗号化されません。共有端末での保存は避けてください。ファイルを複製しても下書きが共有される場合があります。案件ごとに分けるには別々のJSONを保管してください。</p>
+<p>ファイル移動やブラウザ変更、履歴削除で下書きが開けなくなることがあります。閉じる前にJSONの保存先を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。保存ファイルやクリップボードは別途管理してください。</p></details></div>
+<form method="dialog"><button autofocus>閉じる</button></form></dialog>
+<dialog id="credits" aria-labelledby="creditsTitle"><h2 id="creditsTitle">このツールについて</h2>
+<div class="dialog-body" tabindex="0"><h3>スプリントの優先順位</h3>
+<p>限られたSPの中で何を採用し、何を見送るかをチームで話し合うためのツールです。複数チームの進捗や依存関係は別途管理してください。</p>
+<h3>制作とライセンス</h3>
+<p>toolbox by t15<br>開発にはOpenAIのChatGPTとCodexを活用しています。</p>
+<p>ツールと付属の説明はMIT Licenseで提供します。商用利用・改変・再配布ができます。ソフトウェアのコピーや重要な部分には、ファイル内の著作権表示と許諾文を残してください。原文はHTMLソース内に収録しています。</p>
+<p>ツールは無保証です。作成した業務資料へのクレジット表記は不要です。</p>
+<h3>データの取り扱い</h3>
+<p>入力内容はブラウザ内で処理し、AIや外部サーバーには送信しません。アクセス解析は行いません。自動保存をオンにすると、下書きはこのブラウザに残ります。共有端末では保存を避けてください。</p>
+</div>
+<form method="dialog"><button autofocus>閉じる</button></form></dialog>
 <dialog id="copyDialog" aria-label="手動コピー"><p>ブラウザの設定でコピーできませんでした。選択した内容を Ctrl+C でコピーしてください。</p>
 <textarea id="manual" rows="8" readonly aria-label="コピーする結果"></textarea><form method="dialog"><button>閉じる</button></form></dialog>
 <div role="status" id="toast"></div>
@@ -455,7 +494,13 @@ function start(app){
     const el=e.target.closest('button');
     if(!el||el.disabled||e.defaultPrevented)return;
     const a=el.dataset.act||el.id;
-    if(a==='help')return $('guide').showModal();
+    if(a==='help'||a==='showCredits'){
+      const dialog=$(a==='help'?'guide':'credits');
+      for(const section of dialog.querySelectorAll('details'))section.open=false;
+      dialog.showModal();
+      dialog.querySelector('.dialog-body').scrollTop=0;
+      return;
+    }
     if(a==='copyText'&&result.text)return copy(result.text);
     if(a==='download'&&result.text)return download(meta.id+(result.tsv?'.tsv':'.txt'),(result.tsv?'\ufeff':'')+result.text);
     if(a==='undo'||a==='redo')return undo(a==='redo');

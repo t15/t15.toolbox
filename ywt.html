@@ -171,11 +171,11 @@ button:active:not(:disabled){transform:translateY(1px)}
 .perspectives li+li{margin-top:4px}
 .perspectives li::marker{color:#4c786b}
 .perspectives button{color:var(--c);background:transparent;margin-left:auto;display:flex}
-:is(#guide,#credits)[open]{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);gap:12px;align-items:center}
+:is(#guide,#credits)[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:12px;align-items:center}
 :is(#guide,#credits) form{grid-row:1;grid-column:2}
 :is(#guide,#credits) .dialog-body{grid-column:1/-1;overflow:auto;align-self:stretch;margin:0;padding-right:6px}
-@media screen and (min-width:921px) and (min-height:720px){
-  #resultPanel{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+@media screen and (min-width:921px) and (min-height:600px){
+  #resultPanel{position:sticky;top:12px;max-height:max(300px,calc(100dvh - var(--panel-top,12px) - 12px));display:flex;flex-direction:column;overflow:hidden}
   #resultPanel>#result{overflow:auto;min-height:0;padding-right:4px}
   #resultPanel>#output{flex:none;background:white;padding-top:12px}
 }
@@ -183,14 +183,20 @@ button:active:not(:disabled){transform:translateY(1px)}
 footer{align-items:center}
 #toolbox-home{color:var(--c);text-underline-offset:3px;padding:6px 0}
 #showCredits{margin-left:auto;border:0;background:transparent;color:var(--c);text-decoration:underline;text-underline-offset:3px}
+:is(#guide,#credits) h3{color:var(--c);margin:16px 0 6px}
 #credits h3:first-child{margin-top:0}
-.guide-lead{background:var(--pale);border-radius:9px;padding:12px 14px}
+#guide .guide-lead{background:var(--pale);border-radius:9px;padding:12px 14px}
 #guide ol,#credits ul{padding-left:1.55em;margin:8px 0}
-#guide li+li,#credits li+li{margin-top:9px}
+#guide li+li,#credits li+li{margin-top:7px}
 #guide li::marker{font-weight:700;color:var(--c)}
 #guide strong{color:#89420a}
-#guide details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-#guide .muted{margin-top:15px}
+#guide details{border-top:1px solid var(--line)}
+#guide details:first-of-type{margin-top:16px}
+#guide summary{padding:11px 0;line-height:1.55;margin:0}
+#guide details[open]{padding-bottom:14px}
+#guide details p{font-size:.95rem}
+#guide details p+p{margin-top:8px}
+#guide .muted{margin-top:12px}
 .end{padding-top:10px;border-top:1px solid var(--line)}
 .last{background:#f3f7f5;border-radius:10px;padding:15px 18px;border:1px solid #bad9cb}
 .last .verbatim{font-size:.96rem}
@@ -265,13 +271,19 @@ footer{align-items:center}
     document.getElementById('toolbox-home').hidden = false;
   }
 </script>
-<button type="button" id="showCredits" aria-haspopup="dialog">背景・クレジット</button><span>v1.1.1</span></footer>
+<button type="button" id="showCredits" aria-haspopup="dialog">このツールについて</button><span>v1.1.1</span></footer>
 </main>
-<dialog id="guide" aria-label="使い方"><h2>次に試す振り返りの使い方</h2>
-<div class="dialog-body"><p class="guide-lead"><b>1回の振り返りが1件です。</b><br>1つのJSONファイルに、最大40件の記録をまとめて保存できます。</p>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">使い方</h2>
+<div class="dialog-body" tabindex="0"><p class="guide-lead">1回の振り返りが1件です。1つのJSONに最大40件の記録を保存できます。</p>
 <h3>初めて書くとき</h3>
-<p>Yに実際に起きたこと、Wに気づき、Tに次に試すことを書きます。「全記録をJSON保存」で、途中でも保存できます。</p>
-<h3>前回のTから続けるとき</h3>
+<ol>
+  <li><b>Y（やったこと）</b>に、実際に起きたことを書きます。</li>
+  <li><b>W（わかったこと）</b>に、経験から得た気づきを書きます。</li>
+  <li><b>T（次にやること）</b>に、次に試す行動を書きます。結果の確かめ方も残せます。</li>
+</ol>
+<h3>保存と共有</h3>
+<p>途中でも「全記録をJSON保存」で保存できます。<strong>「全記録を読込」で今の全記録が置き換わります。</strong> 人に渡すときは「人に渡す抜粋」で必要な欄だけ選びます。</p>
+<details><summary>前回のTから続けるとき</summary>
 <p>「下書きを再開」などで前回の記録がすでに画面にあれば、手順2へ。</p>
 <ol>
   <li><b>「全記録を読込」</b>で最新のJSONを選びます。<strong>読込で今の全記録が置き換わります。</strong>残したい入力は先に保存してください。</li>
@@ -280,6 +292,7 @@ footer{align-items:center}
   <li><b>「全記録をJSON保存」</b>で前回分と今回分をまとめて保存します。元のファイルは自動更新されません。次回は新しく保存した方を使います。</li>
 </ol>
 <p>別の出来事は「＋ 別の経験を書く」で追加します。複数のJSONは結合できません。</p>
+</details>
 <details><summary>自動保存を使っている場合</summary>
 <p>自動保存は初期オフです。オンにしていた場合は、同じブラウザで「下書きを再開」を押すと全記録が戻り、自動保存も再開します。JSONの読込は不要です。自動保存中のJSON読込は下書きも置き換えます。</p>
 <p>下書きは平文で残ります。共有端末では使わないでください。HTMLを複製しても同じ下書きが開く場合があります。履歴の削除やファイル移動、ブラウザ変更で復元できなくなる場合に備え、大切な記録はJSONでも保存してください。</p>
@@ -300,10 +313,16 @@ footer{align-items:center}
 <p class="muted">入力はこの画面内で処理します。閉じる前にJSONの保存先を確認してください。「クリア」後もタブを閉じるまでは取消履歴が残ります。</p>
 </div>
 <form method="dialog"><button autofocus>閉じる</button></form></dialog>
-<dialog id="credits" aria-labelledby="creditsTitle"><h2 id="creditsTitle">背景・クレジット</h2>
-<div class="dialog-body"><h3>このツールの考え方</h3>
+<dialog id="credits" aria-labelledby="creditsTitle"><h2 id="creditsTitle">このツールについて</h2>
+<div class="dialog-body" tabindex="0"><h3>次に試す振り返り</h3>
 <p>出来事の良し悪しをいったん脇に置き、まずYで実際に見聞きしたことや当時の気持ちを捉え直します。Wで自分の見方を問い直し、他の経験と比べて、別の場面にも通じる手がかりを探します。Tで次の行動を決め、試した結果を次のYに残します。</p>
 <p>評価を保留する使い方、13の視点、確かめ方と記録のつなぎ方は、このツール独自の工夫です。</p>
+<h3>制作とライセンス</h3>
+<p>toolbox by t15<br>開発にはOpenAIのChatGPTとCodexを活用しています。</p>
+<p>ツールと付属の説明はMIT Licenseで提供します。商用利用・改変・再配布ができます。ソフトウェアのコピーや重要な部分には、ファイル内の著作権表示と許諾文を残してください。原文はHTMLソース内に収録しています。</p>
+<p>ツールは無保証です。作成した業務資料へのクレジット表記は不要です。</p>
+<h3>データの取り扱い</h3>
+<p>入力内容はブラウザ内で処理し、AIや外部サーバーには送信しません。アクセス解析は行いません。自動保存をオンにすると、下書きはこのブラウザに残ります。共有端末では保存を避けてください。</p>
 <h3>クレジット・参考資料</h3>
 <p>YWT®は株式会社日本能率協会コンサルティング（JMAC）が開発した振り返り手法で、同社の登録商標です。</p>
 <ul>
@@ -314,9 +333,6 @@ footer{align-items:center}
   <li>行動のきっかけ　実行意図に関する研究</li>
   <li>予想と結果の比較　Institute for Healthcare ImprovementのPDSA</li>
 </ul>
-<h3>制作とライセンス</h3>
-<p>toolbox by t15 · 開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はブラウザ内で処理し、AIや外部サーバーには送信しません。</p>
-<p>MIT License（許諾文はHTMLソース内に収録）。無保証で提供します。作成した記録や業務資料へのクレジット表記は不要です。</p>
 </div>
 <form method="dialog"><button autofocus>閉じる</button></form></dialog>
 <dialog id="copyDialog" aria-label="手動コピー"><p>ブラウザの設定でコピーできませんでした。選択した内容を Ctrl+C でコピーしてください。</p>
@@ -490,7 +506,6 @@ function start(app){
     const el=e.target.closest('button');
     if(!el||el.disabled||e.defaultPrevented)return;
     const a=el.dataset.act||el.id;
-    if(a==='help')return $('guide').showModal();
     if(a==='copyText'&&result.text)return copy(result.text);
     if(a==='download'&&result.text)return download(meta.id+(result.tsv?'.tsv':'.txt'),(result.tsv?'\ufeff':'')+result.text);
     if(a==='undo'||a==='redo')return undo(a==='redo');
@@ -708,9 +723,9 @@ const app={
     guardPaste();
     for(const [trigger,id] of [['help','guide'],['showCredits','credits']]){
       const dialog=$(id),body=dialog.querySelector('.dialog-body');
-      body.tabIndex=0;
       $(trigger).addEventListener('click',e=>{
         e.preventDefault();
+        for(const section of dialog.querySelectorAll('details'))section.open=false;
         dialog.showModal();
         body.scrollTop=0;
       });
@@ -729,6 +744,19 @@ const app={
       if(e.target.closest('[data-return]'))api.focus(e.target.closest('.card').querySelector('textarea'));
     });
     app.storage=ywtDraft(api);
+    // Before the panel sticks, the header and draft controls still occupy part of the viewport.
+    const panel=$('resultPanel'), workspace=panel.parentElement;
+    const desktop=matchMedia('(min-width:921px) and (min-height:600px)');
+    function fitPanel(){
+      if(!desktop.matches)return;
+      const top=Math.max(12,Math.ceil(workspace.getBoundingClientRect().top));
+      if(panel.style.getPropertyValue('--panel-top')!==top+'px')panel.style.setProperty('--panel-top',top+'px');
+    }
+    const headerSize=new ResizeObserver(fitPanel);
+    for(const el of document.querySelectorAll('header,.intro,#draft'))headerSize.observe(el);
+    window.addEventListener('resize',fitPanel);
+    window.addEventListener('scroll',fitPanel,{passive:true});
+    fitPanel();
     $('save').textContent='全記録をJSON保存';
     $('load').textContent='全記録を読込';
     $('work').addEventListener('change',e=>{if(e.target.id==='history')api.act('jump',Number(e.target.value))});
