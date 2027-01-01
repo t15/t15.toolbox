@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="登録不要で使える無料の業務ツール集。スプリントの計画や、画面の画像を使った展示デモの作成に。HTMLを保存すればオフラインでも使えます。">
+  <meta name="description" content="登録不要で使える無料の業務ツール集。スプリントの計画、展示デモの作成、日々の振り返りに。HTMLを保存すればオフラインでも使えます。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>t15.toolbox｜ブラウザで使える業務ツール集</title>
@@ -112,6 +112,18 @@ SOFTWARE.
     .flow span { background: #e9f8f3; border: 1px dashed var(--accent); color: var(--accent) }
     .flow svg { color: var(--accent) }
     .flow b { border: 1px solid #cce4de }
+    .ywt { --accent: #72430b }
+    .ywt .icon { color: var(--accent); background: #ffedce }
+    .ywt .actions a { color: var(--accent); border-color: #d9c3a8 }
+    .ywt .actions a:hover { border-color: var(--accent); background: #fffaef }
+    .ywt .actions .open { color: white; background: var(--accent); border-color: var(--accent) }
+    .ywt .actions .open:hover { background: #563109 }
+    .ywt .example { background: radial-gradient(#f2ddbf .8px, transparent .9px) 0 0 / 14px 14px, #fff8eb }
+    .ywt figure { border-color: #eadbc6 }
+    .ywt figure p { display: flex; align-items: center; gap: .65rem; margin-top: .75rem }
+    .ywt figure b { display: grid; place-items: center; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; color: #244c75; background: #e1edf9 }
+    .ywt figure p:nth-of-type(2) b { color: var(--accent); background: #ffedce }
+    .ywt figure p:last-child b { color: #095244; background: #d9efe6 }
     .guide { margin-top: 2.7rem }
     .guide h2 { font-size: 1.12rem; margin-bottom: .9rem }
     details { border-top: 1px solid var(--line) }
@@ -137,7 +149,19 @@ SOFTWARE.
       article { grid-template-columns: 1fr; margin-top: 1.5rem }
       .tool { padding: 1.4rem }
       .example { padding: 1.25rem }
-      .guide { margin-top: 2rem }
+      .ywt { --accent: #72430b }
+    .ywt .icon { color: var(--accent); background: #ffedce }
+    .ywt .actions a { color: var(--accent); border-color: #d9c3a8 }
+    .ywt .actions a:hover { border-color: var(--accent); background: #fffaef }
+    .ywt .actions .open { color: white; background: var(--accent); border-color: var(--accent) }
+    .ywt .actions .open:hover { background: #563109 }
+    .ywt .example { background: radial-gradient(#f2ddbf .8px, transparent .9px) 0 0 / 14px 14px, #fff8eb }
+    .ywt figure { border-color: #eadbc6 }
+    .ywt figure p { display: flex; align-items: center; gap: .65rem; margin-top: .75rem }
+    .ywt figure b { display: grid; place-items: center; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; color: #244c75; background: #e1edf9 }
+    .ywt figure p:nth-of-type(2) b { color: var(--accent); background: #ffedce }
+    .ywt figure p:last-child b { color: #095244; background: #d9efe6 }
+    .guide { margin-top: 2rem }
       details p { padding-inline: .3rem }
       footer .wrap { flex-direction: column; align-items: flex-start }
     }
@@ -209,6 +233,26 @@ SOFTWARE.
       </div>
     </article>
 
+    <article class="ywt" aria-labelledby="ywt">
+      <div class="tool">
+        <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.4 8.4 0 1 1 .5 7M4 4v5h5M12 8v5l3 2"/></svg></div>
+        <h2 id="ywt">次に試す振り返り</h2>
+        <p>やったこと、わかったこと、次にやることを3つの欄に書きます。次回は、前回決めた行動と確かめ方を見ながら、実際に起きたことを振り返れます。</p>
+        <div class="actions">
+          <a class="open" href="ywt.html" aria-label="ツールを開く（次に試す振り返り）">ツールを開く<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a href="ywt.html" download="ywt.html" aria-label="HTMLをダウンロード（次に試す振り返り）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>HTMLをダウンロード</a>
+        </div>
+      </div>
+      <div class="example">
+        <figure>
+          <figcaption>振り返りの3つの問い</figcaption>
+          <p><b>Y</b>何をして、何が起きた？</p>
+          <p><b>W</b>経験から何が言えそう？</p>
+          <p><b>T</b>次はどう生かす？</p>
+        </figure>
+      </div>
+    </article>
+
     <section class="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">ご利用にあたって</h2>
       <details>
@@ -219,9 +263,10 @@ SOFTWARE.
       <details>
         <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>入力データと保存先</summary>
         <p>入力内容はブラウザ内で処理し、外部サーバーやAIに送信しません。オンラインでページを開くときは配信元のGitHubに接続し、セキュリティのためIPアドレスが記録されます。</p>
-        <p>「スプリントの優先順位」の自動保存は初期設定でオフです。オンにすると、このブラウザに下書きが残ります。同じドメイン（t15.github.io）の別ページからも下書きを読み取れます。共有端末では保存を避けてください。</p>
-        <p>下書きと復元用JSONには過去の案も含まれ、暗号化されません。決定した計画を共有するときは「計画をコピー」を使い、貼り付けた内容を確認してから渡してください。</p>
+        <p>「スプリントの優先順位」と「次に試す振り返り」の自動保存は初期設定でオフです。オンにすると、このブラウザに下書きが残ります。同じドメイン（t15.github.io）の別ページからも下書きを読み取れます。共有端末では保存を避けてください。</p>
+        <p>「スプリントの優先順位」の下書きと復元用JSONには過去の案も含まれ、暗号化されません。決定した計画を共有するときは「計画をコピー」を使い、貼り付けた内容を確認してから渡してください。</p>
         <p>「画面をつなぐ展示デモ」は自動保存しません。配布には閲覧用HTML、編集の続きには編集用JSONを保存してください。どちらにも画像が埋め込まれ、受け取った人は画像を取り出せます。</p>
+        <p>「次に試す振り返り」の下書きとJSONは過去の記録を含む全件分で、暗号化されません。人に渡すときは「人に渡す抜粋」で共有する欄を選び、内容を確認してください。</p>
       </details>
       <details>
         <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>利用上の注意とライセンス</summary>
