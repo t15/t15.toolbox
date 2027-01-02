@@ -75,7 +75,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:600}
 .pair button:last-child{border-radius:0 9px 9px 0}
 .pair button+button{margin-left:-1px}
 .pair button:hover,.pair button:focus,.pair button[aria-pressed=true]{position:relative;z-index:1}
-#undo,#redo,#close{padding:7px;width:38px}
+#undo,#redo{padding:7px;width:38px}
 .topbar{background:var(--paper);border-bottom:1px solid var(--line)}
 .topbar>.wrap{padding-block:14px}
 .brand{gap:9px;flex-wrap:nowrap}
@@ -168,7 +168,7 @@ dialog h2{font-size:1.24rem}
 #alert:empty{display:none}
 #modal>.row:first-child{flex-wrap:nowrap;align-items:flex-start}
 #heading{min-width:0}
-#close{flex:none}
+#close{flex:none;padding-inline:11px}
 #origin{flex-wrap:nowrap}
 #storage{line-height:1.5}
 @media(max-width:390px){
@@ -393,11 +393,11 @@ button.reviewNext:hover{background:#ffe8bf}
     <button type="button" class="bare" data-do="clear">最初から</button>
   </div>
   <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
-  <span class="signature"><span>toolbox by t15</span><span>v1.2.0</span></span>
+  <span class="signature"><span>toolbox by t15</span><span>v1.2.1</span></span>
   <button type="button" id="showCredits" data-do="credits" class="bare" aria-haspopup="dialog">このツールについて</button>
 </footer>
 <dialog id="modal" aria-labelledby="heading">
-  <div class="row"><h2 id="heading"></h2><button class="push" data-do="close" aria-label="閉じる" id="close"></button></div>
+  <div class="row"><h2 id="heading"></h2><button class="push" data-do="close" id="close">閉じる</button></div>
   <div id="contents"></div>
   <p role="alert" class="error" id="alert"></p>
 </dialog>
@@ -652,6 +652,13 @@ const themes={...palettes,...adaptive};
 const viewDefaults={theme:'night',loader:'ring'};
 const countLimit=12,linkLimit=12,uriLimit=18*1024*1024;
 const sizeOf=s=>s.slides.reduce((bytes,p)=>bytes+p.image.length,0);
+// Compare JSON data directly so renaming a slide never serializes all the images.
+function sameWork(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const fields=Object.keys(a);
+ return fields.length===Object.keys(b).length&&fields.every(k=>Object.hasOwn(b,k)&&sameWork(a[k],b[k]));
+}
 function validSlides(s){
  if(!keys(s,'seq home slides theme loader')||!str(s.theme,10)||!Object.hasOwn(themes,s.theme)||
    !str(s.loader,10)||!Object.hasOwn(loaders,s.loader)||!int(s.seq,1,9999999)||!int(s.home,0,s.seq-1)||!Array.isArray(s.slides)||s.slides.length>countLimit)return false;
@@ -1134,7 +1141,7 @@ const app={
   photos:'M3 6h15v15H3ZM7 3h14v14M3 18l5-5 3 3 3-4 4 5M8 10h.1',
   area:'M3 7V3h4m4 0h3m4 0h3v4m0 4v3m0 4v3h-4M3 11v3m0 4v3h4m4 0h3M7 8l4 9 2-4 4-2Z'},
  volatile:true,limit:12,maxBackup:22*1024*1024,private:'登録した全画面・画面名と押す位置',
- valid:validSlides,validateFiles:checkArchive,pending:()=>loading,
+ sameWork,valid:validSlides,validateFiles:checkArchive,pending:()=>loading,
  snapshot:s=>({...s,slides:s.slides.map(p=>({...p,links:p.links.map(l=>({...l}))}))}),
  fromTrial:s=>keys(s,'seq home slides')?{...s,...viewDefaults}:null,
  empty:()=>({home:0,seq:1,slides:[],...viewDefaults}),sample:exampleSlides,has:s=>!!s.slides.length,
@@ -1346,8 +1353,16 @@ async function copyText(t){
 const pack=data=>({tool:'onefile.lab.'+app.id,version:1,data});
 const versioned=x=>keys(x,'tool version data')&&x.tool===pack().tool&&x.version===1&&app.valid(x.data);
 const draftKey=pack().tool+'.draft.v1';
-let jsonStatus='';
 let state=app.empty(), past=[],future=[],group='',sampleMode=false,dirty=false,auto=false,draft='',last='',failed='';
+let baseline=app.sameWork?app.snapshot(state):null,jsonStatus='';
+function markClean(label=''){
+ if(app.sameWork){
+  baseline=app.snapshot(state);
+  jsonStatus=label;
+  group='';
+ }
+ dirty=false;
+}
 function redraw(focusId){
  const old=document.activeElement;
  const id=focusId||old?.id, caret=old?.selectionStart, end=old?.selectionEnd;
@@ -1376,7 +1391,7 @@ function change(edit,opt={}){
  future=[];edit(state);changed(opt);
 }
 function changed(opt={}){
- jsonStatus='';dirty=true;
+ dirty=!app.sameWork?.(state,baseline);
  if(auto)saveDraft();
  if(opt.draw===false)update();else redraw(opt.focus);
  if(opt.msg)toast(opt.msg);
@@ -1389,8 +1404,8 @@ function step(undo){
  changed({msg:undo?'元に戻しました':'やり直しました'});
 }
 function replace(data,example=false,status=''){
- jsonStatus=status;
- state=data;past=[];future=[];group='';dirty=false;auto=false;failed='';sampleMode=example;
+ state=data;past=[];future=[];group='';auto=false;failed='';sampleMode=example;
+ markClean(status);
  app.reset?.('replace');inspectDraft();redraw();window.scrollTo(0,0);
 }
 function consent(action){
@@ -1479,7 +1494,7 @@ const actions={
  backup:()=>{
   if(!app.valid(state)){toast('保存可能な範囲を超えています。入力を確認してください。');return}
   download(JSON.stringify(pack(state)),'application/json',app.id+'-work.json');
-  jsonStatus='JSON出力・保存先を確認';dirty=false;modal.close();update();toast('編集用JSONのダウンロード先と保存の完了を確認してください');
+  markClean('JSON出力・保存先を確認');modal.close();update();toast('編集用JSONのダウンロード先と保存の完了を確認してください');
  },
  read:()=>by('archive').click(),
  enable:()=>{modal.close();saveDraft()},
@@ -1538,7 +1553,7 @@ window.addEventListener('storage',ev=>{
 by('mark').innerHTML=icon('brand');
 $('h1').textContent='画面をつなぐ展示デモ';
 if(['http:','https:'].includes(location.protocol))by('toolbox-home').hidden=false;
-for(const id of ['undo','redo','close'])by(id).innerHTML=icon(id);
+for(const id of ['undo','redo'])by(id).innerHTML=icon(id);
 for(const id of ['sample','files'])by(id).insertAdjacentHTML('afterbegin',icon(id==='sample'?'play':id));
 app.bind?.();
 inspectDraft();redraw();
