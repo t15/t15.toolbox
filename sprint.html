@@ -49,6 +49,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--c);width:18px;height:1
 main,header>div{width:min(94%,1240px);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
 header>div{padding:14px 0}
+header .actions{margin-left:auto}
 h1{font-size:clamp(19px,2vw,24px);font-weight:700;letter-spacing:.015em;line-height:1.45}
 h2,summary{font-size:17px;font-weight:700;line-height:1.55}
 h3{font-size:15px}
@@ -104,12 +105,20 @@ details[open]>summary{margin-bottom:12px}
 pre,.paper{border:1px solid var(--line);padding:14px;background:#fafbfc;white-space:pre-wrap;margin:0;max-height:380px;overflow:auto;border-radius:8px;tab-size:4}
 pre{font:inherit}
 .flag{background:#ffedc6;color:#633b00}
-footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:17px 0 30px}
+footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:16px 0 28px;color:var(--muted);font-size:.86rem}
+#toolbox-home,#showCredits{color:var(--c);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#showCredits{margin-left:auto;background:transparent;border:0;font-size:inherit}
+footer .signature{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){
+  footer{gap:4px 10px}
+  footer .signature{order:1;width:100%;justify-content:space-between}
+  #toolbox-home,#showCredits{min-height:40px}
+}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#172e43;color:white;border-radius:9px;padding:11px 17px;box-shadow:0 3px 18px #10304240;z-index:9}
 #toast:empty,[hidden]{display:none!important}
 @media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:550px){:root{font-size:14px}header>div{padding:10px 0}.logo{width:34px;height:34px}.intro{padding:14px 0}.row{gap:6px}.fields{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{padding:8px}button{padding:7px 9px}.panel{padding:13px}.workspace{gap:12px}}
-@media print{button,.intro,header .row+div,footer,#output,#toast{display:none!important}.workspace{display:block}#inputPanel{display:none}body,.panel{background:white;border:none}.scroll,pre,.paper{max-height:none;overflow:visible}td{min-width:auto}th{white-space:normal}}
+@media print{button,.intro,header .actions,#saveInfo,footer,#output,#toast{display:none!important}.workspace{display:block}#inputPanel{display:none}body,.panel{background:white;border:none}.scroll,pre,.paper{max-height:none;overflow:visible}td{min-width:auto}th{white-space:normal}}
 /* Shared reading and editing surfaces. */
 :root{--ink:#192f38;--muted:#52666c;--line:#d6e0e1;color:var(--ink);background:#f3f6f5;font-family:system-ui,"Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif}
 header>div,main{width:min(95%,1360px)}
@@ -123,9 +132,33 @@ button:active:not(:disabled){transform:translateY(1px)}
 .intro #example{background:white;border:1px solid var(--c)}
 .panel,dialog{border-radius:16px;box-shadow:0 3px 10px #1d494105}
 #output .primary{min-height:43px;padding:10px 19px}
-@media(max-width:600px){main,header>div{width:94%}input,select,textarea{font-size:16px}header>.bar{position:relative}header h1{font-size:clamp(16px,4.6vw,19px)}header button{min-height:34px;font-size:.8rem;padding:4px 7px}header>div{gap:6px}header .row{gap:5px}header #saveInfo{position:absolute;top:14px;right:0;font-size:.72rem;padding:1px 6px;white-space:nowrap}.intro{padding:12px 0}.intro p{font-size:1rem}button{min-height:40px}}
-@media(max-width:360px){header #saveInfo{position:static;flex-basis:auto;font-size:.7rem;padding:1px 5px}header button{font-size:.74rem;padding:4px 5px;min-height:32px}header .row{gap:4px}header>.bar{gap:4px}}
-@media print{body{background:#fff}header .row+div,dialog{display:none!important}#resultPanel{padding:0;box-shadow:none}}
+@media(max-width:920px){
+  header>.bar{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 0}
+  header #help{grid-area:1/2}
+  header .actions{grid-column:1/-1;margin:0;gap:6px}
+  header #saveInfo{grid-column:1/-1;grid-row:3;justify-self:start}
+  header button{min-height:40px;padding:5px 9px}
+}
+@media(max-width:600px){
+  main,header>div{width:94%}
+  input,select,textarea{font-size:16px}
+  header h1{font-size:clamp(16px,4.6vw,19px)}
+  header button{font-size:13px;padding:5px 7px}
+  header .row{gap:6px}
+  header #clear{margin-left:auto}
+  .intro{padding:12px 0}.intro p{font-size:1rem}button{min-height:40px}
+}
+@media(max-width:560px),(min-width:921px) and (max-width:1120px){
+  header .actions{gap:4px}
+  header .actions button{padding-inline:6px}
+  header .history-controls button{width:40px;padding:5px}
+  header .history-controls span{display:none}
+  header .history-controls{gap:4px}
+}
+@media(max-width:370px){
+  header button{font-size:12px;padding-inline:5px}
+}
+@media print{body{background:#fff}header .actions,dialog{display:none!important}#resultPanel{padding:0;box-shadow:none}}
 .draftLine{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:10px 15px;font-size:.91rem;background:#e4efec;color:#25544b;border-radius:10px;margin-bottom:16px}
 .attention .draftLine{background:#ffeed4;color:#763700}
 .draftLine button{padding:5px 11px;min-height:34px;font-size:.9rem;color:#18483f}
@@ -209,7 +242,6 @@ button:active:not(:disabled){transform:translateY(1px)}
 @media(max-width:1100px){:root{--cols:43px minmax(90px,1fr) 68px 62px 54px 32px;--gap:5px}}
 @media(max-width:920px){
   .workspace{grid-template-columns:minmax(0,1fr)}
-  header #undo{display:none}
   #quick{display:flex;position:sticky;top:0;background:#f3f6f5;border-bottom:1px solid var(--line);box-shadow:0 0 0 100vmax #f3f6f5;clip-path:inset(0 -100vmax -1px -100vmax);z-index:5;gap:6px;padding:7px 0;margin-bottom:10px}
   #goResult{flex:1;color:white;background:#153662;border-color:#153662}
   #goResult.in-result{background:white;color:#153662;border-color:#153662}
@@ -236,11 +268,9 @@ button:active:not(:disabled){transform:translateY(1px)}
   #preview::details-content{display:block;content-visibility:visible}
 }
 
-footer{align-items:center}
 :is(#guide,#credits)[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:12px;align-items:center}
 :is(#guide,#credits) form{grid-row:1;grid-column:2}
 :is(#guide,#credits) .dialog-body{grid-column:1/-1;overflow:auto;align-self:stretch;margin:0;padding-right:6px}
-#showCredits{margin-left:auto;border:0;background:transparent;color:var(--c);text-decoration:underline;text-underline-offset:3px}
 :is(#guide,#credits) h3{color:var(--c);margin:16px 0 6px}
 #credits h3:first-child{margin-top:0}
 #guide .guide-lead{background:var(--pale);border-radius:9px;padding:12px 14px}
@@ -256,13 +286,15 @@ footer{align-items:center}
 #guide details p+p{margin-top:8px}
 #guide .muted{margin-top:12px}
 
-footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offset:3px}
 </style></head><body>
 <header><div class="bar">
 <div class="row"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h13M3 10h9M3 16h5M18 20V8m-4 4 4-4 4 4"/></svg></span><h1>スプリントの優先順位</h1></div>
-<div class="row"><small id="saveInfo" role="status"></small><button id="save">JSON保存</button><button id="load">読込</button><input type="file" id="file" accept=".json,application/json" hidden>
-<button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 0 12M9 5l-5 5 5 5"/></svg>元に戻す</button><button id="redo">やり直す</button>
-<button id="clear" class="subtle">クリア</button><button id="help">使い方</button></div>
+<small id="saveInfo" role="status"></small>
+<div class="row actions"><button id="save">JSON保存</button><button id="load">読込</button><input type="file" id="file" accept=".json,application/json" hidden>
+<div class="row history-controls"><button id="undo" title="元に戻す" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h12a6 6 0 0 1 0 12h-2"/></svg><span>元に戻す</span></button>
+<button id="redo" title="やり直す" aria-label="やり直す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6M21 11H9a6 6 0 0 0 0 12h2"/></svg><span>やり直す</span></button></div>
+<button id="clear" class="subtle">クリア</button></div>
+<button id="help" aria-haspopup="dialog">使い方</button>
 </div></header>
 <main>
 <div class="bar intro"><p>案件を上から優先順に並べます。上限を超える最初の案件から先は、まとめて見送ります。</p><button id="example">40 SPの例で試す</button></div>
@@ -273,12 +305,9 @@ footer a{color:var(--c);padding-block:6px;margin-right:10px;text-underline-offse
 <div id="output" hidden><div class="row"><button id="copyText" class="primary">結果をコピー</button><button id="download">保存</button></div><small id="outNote"></small></div>
 </section></div>
 <footer>
-  <span>
-    <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
-    <span>toolbox by t15</span>
-  </span>
+  <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
+  <span class="signature"><span>toolbox by t15</span><span>v1.0.0</span></span>
   <button type="button" id="showCredits" aria-haspopup="dialog">このツールについて</button>
-  <span>v1.0.0</span>
   <script>
     if (location.protocol === 'https:' || location.protocol === 'http:') {
       document.getElementById('toolbox-home').hidden = false;
