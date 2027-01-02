@@ -393,7 +393,7 @@ button.reviewNext:hover{background:#ffe8bf}
     <button type="button" class="bare" data-do="clear">最初から</button>
   </div>
   <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
-  <span class="signature"><span>toolbox by t15</span><span>v1.2.1</span></span>
+  <span class="signature"><span>toolbox by t15</span><span>v1.2.2・2027-01-02更新</span></span>
   <button type="button" id="showCredits" data-do="credits" class="bare" aria-haspopup="dialog">このツールについて</button>
 </footer>
 <dialog id="modal" aria-labelledby="heading">
@@ -1283,7 +1283,7 @@ bind(){
   }
   if(action==='export')offerShow();
   if(action==='saveShow'&&validSlides(state)&&!issues(state).length){
-   download(showFile(state),'text/html;charset=utf-8','demo-view.html');
+   download(showFile(state),'text/html;charset=utf-8',fileName('demo-view','html'));
    modal.close();toast('閲覧用HTMLを保存します。ダウンロード先を確認してください');
   }
  }
@@ -1337,6 +1337,11 @@ function invalid(field,bad,description){
  field.setAttribute('aria-invalid',String(!!bad));
  if(bad)field.setAttribute('aria-describedby',description);
  else field.removeAttribute('aria-describedby');
+}
+// Put the local date and time in the name so that the latest save is easy to find.
+function fileName(base,ext){
+ const d=new Date(),two=n=>String(n).padStart(2,'0');
+ return `${base}_${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}.${ext}`;
 }
 function download(data,type,name){
  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
@@ -1493,7 +1498,7 @@ const actions={
  sample:(_,v)=>example(v),undo:()=>step(true),redo:()=>step(false),
  backup:()=>{
   if(!app.valid(state)){toast('保存可能な範囲を超えています。入力を確認してください。');return}
-  download(JSON.stringify(pack(state)),'application/json',app.id+'-work.json');
+  download(JSON.stringify(pack(state)),'application/json',fileName(app.id+'-work','json'));
   markClean('JSON出力・保存先を確認');modal.close();update();toast('編集用JSONのダウンロード先と保存の完了を確認してください');
  },
  read:()=>by('archive').click(),
