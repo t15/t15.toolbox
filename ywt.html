@@ -697,10 +697,17 @@ function previousCard(s,e,k){
 function writeArea(s,key,heading,hint,len,rows){
   return `<label class="field"><span>${heading}</span><textarea data-bind="${key}" autocomplete="off" maxlength="${len}" spellcheck="false" placeholder="${h(hint)}" rows="${rows}">${'\n'+h(get(s,key))}</textarea></label>`;
 }
+function recordLabel(entry){
+  const title=entry.title.trim()||'無題';
+  const sentence=entry.y.trim().split(/[。！？!?\r\n]/,1)[0].trim().replace(/\s+/g,' ');
+  const chars=Array.from(sentence);
+  const preview=chars.slice(0,24).join('')+(chars.length>24?'…':'');
+  return entry.id+'　'+title+(preview?' — '+preview:'');
+}
 function entryForm(s){
   const opened=new Set([...document.querySelectorAll('.tips[open],.tips details[open]')].map(d=>d.id));
   const e=current(s),base=`entries.${s.active}.`,child=linked(s,e);
-  const options=s.entries.map((f,i)=>`<option value="${i}" ${i===s.active?'selected':''}>${f.id}　${h(f.title||'無題')}</option>`).reverse().join('');
+  const options=s.entries.map((f,i)=>`<option value="${i}" ${i===s.active?'selected':''}>${h(recordLabel(f))}</option>`).reverse().join('');
   return `<div class="bar history"><label>記録<select id="history">${options}</select></label>
     <button data-act="newPage">＋ 別の経験を書く</button></div>
     <div class="topic"><input autocomplete="off" aria-label="テーマや日付（任意）" maxlength="72" placeholder="テーマや日付（任意）" data-bind="${base}title" value="${h(e.title)}">
@@ -767,7 +774,7 @@ const app={
     if(form)syncHints();
     const e=current(s);
     const options=$('history').options;
-    options[options.length-1-s.active].textContent=e.id+'　'+(e.title||'無題');
+    options[options.length-1-s.active].textContent=recordLabel(e);
     if($('reflectionHint'))$('reflectionHint').textContent=result.prompt;
     document.querySelector('[data-act=discard]').disabled=!hasNotes(e)&&s.entries.length===1;
     document.querySelector('[data-act=newPage]').disabled=!hasNotes(e);
