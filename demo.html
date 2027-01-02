@@ -99,6 +99,27 @@ dialog h2{font-size:1.24rem}
 #contents>*,#contents .box{min-width:0}
 #contents h3{margin-bottom:5px}
 #contents .pad{padding:16px}
+footer.wrap #showCredits{margin-left:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#modal[open]:has(.infoBody){display:flex;flex-direction:column;max-height:88vh;width:min(94%,620px)}
+#modal:has(.infoBody) #contents{min-height:0;display:block;overflow:auto;padding-right:6px}
+#modal:has(.infoBody) #alert:empty{display:none}
+#contents .infoBody h3{margin:16px 0 6px;color:var(--accent)}
+#contents .infoBody h3:first-child{margin-top:0}
+.infoBody p+p{margin-top:10px}
+.infoBody ol{margin:8px 0}
+.infoBody summary{font-size:.95rem}
+#guide .guide-lead{background:var(--wash);border-radius:9px;padding:12px 14px}
+#guide ol,#credits ul{padding-left:1.55em;margin:8px 0}
+#guide li+li,#credits li+li{margin-top:7px}
+#guide li::marker{font-weight:700;color:var(--accent)}
+#guide strong{color:#89420a}
+#guide details{border-top:1px solid var(--line)}
+#guide details:first-of-type{margin-top:16px}
+#guide summary{padding:11px 0;line-height:1.55;margin:0}
+#guide details[open]{padding-bottom:14px}
+#guide details p{font-size:.95rem}
+#guide details p+p{margin-top:8px}
+
 #alert{margin-top:14px}
 #toast{position:fixed;z-index:8;inset:auto 14px 20px;width:fit-content;max-width:min(92%,640px);border-radius:10px;
  margin:auto;padding:12px 20px;background:#162b3a;color:white;box-shadow:0 4px 16px #12213933;pointer-events:none}
@@ -359,6 +380,7 @@ button.reviewNext:hover{background:#ffe8bf}
 <footer class="wrap"><span>v1.2.0</span><span>画像の送信なし</span>
   <a id="toolbox-home" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="ツール一覧（新しいタブ）" hidden>← ツール一覧</a>
   <span>toolbox by t15</span>
+  <button type="button" id="showCredits" data-do="credits" class="bare" aria-haspopup="dialog">このツールについて</button>
   <button type="button" class="bare" data-do="clear">最初から</button></footer>
 <dialog id="modal" aria-labelledby="heading">
   <div class="row"><h2 id="heading"></h2><button class="push" data-do="close" aria-label="閉じる" id="close"></button></div>
@@ -1108,23 +1130,37 @@ const app={
   if(reason==='replace'||!slide(current))current=state.home;
   drag=editing=reposition=null;dropFor=0;
  },
- help:`<ol>
-  <li>配布を許可された架空の画面を使います。画像をまとめて選ぶかドロップ。画像をコピーして貼り付けることもできます。ファイル名は使いません。画面名を付けてください。</li>
-  <li>移動元の画像をドラッグして囲み、行き先を選びます。タップで仮の枠も置けます。「位置と行き先を指定」では数値で調整できます。</li>
-  <li>画像を差し替えると関係するリンクが要確認になります。「押して試す」で画像を押し、開いた行き先を確認すると反映できます。外れたら押した場所に枠を移すか「位置・行き先を直す」で囲み直し、もう一度試してください。位置だけを直すときは枠をドラッグします。枠を押すと囲み直しや行き先の確認もできます。矢印で順番を変えても、リンクは元の画面を指します。</li>
-  <li>最初の画面から届かない画面、重なった枠や行き先を失った枠を直してから「試しに操作」。すべての画面から共通の「最初へ」で戻れます。</li>
-  <li>「背景・文字と演出」で全画面共通の配色を選べます。同系色と補色は最初の画面から色を拾います（無彩色なら青を基準）。ローディングは表示なし、または最低0.5秒の演出を選べます。</li>
-  <li>「閲覧用HTMLを保存」は画像込みの1枚、「保存・開く」は編集の続き用です。</li>
-  <li>閲覧用HTMLはクリックできる画像です。入力・動画・本番との連携はありません。表示中はTabとEnterでも選択できます。画面にフォーカスがあるときは数字1〜9で移動、Homeで最初、左矢印で前の画面に戻れます。</li>
- </ol>
- <h3>画像の保存と取り扱い</h3>
- <p>画像はブラウザ内で処理し、外部に送信しません。閲覧用HTMLと編集用JSONには、加工後の画像を文字列（Base64）に変換して埋め込みます。どちらも元の画像ファイルを一緒に渡す必要はありません。</p>
- <p>Base64は暗号化ではなく、受け取った人は画像を取り出せます。共有前に画像と画面名を確認してください。メールの添付制限などでHTMLを渡せない場合があります。事前に受け渡し方法を確認し、当日使う端末とブラウザで開いて試してください。</p>
- <p>編集ツールと閲覧用HTMLのプログラムにはMITライセンスが適用されます。再配布時はファイル内の著作権表示と許諾文を残してください。登録した画像・文章の権利は各権利者に帰属します。</p>
- <h3>画像と操作の上限</h3><p>2〜12枚。1枚8MB、縦横各10,000px・1,600万画素以内、1画面12か所まで。長辺2,000pxまでに縮小し、透明部分は白背景。静止画のPNGかJPEGに変換後、合計18MB相当まで。画像を変更すると画質が変わる場合があります。元に戻せるのは12手です。</p>
- <h3>このツールについて</h3>
- <p>toolbox by t15 · MIT License（許諾文はHTMLソース内に収録）</p>
- <p>開発にはOpenAIのChatGPTとCodexを活用しています。入力内容はAIに送信しません。ツールは無保証で提供し、作成した業務資料へのクレジットは不要です。</p>`,
+ help:`<div class="infoBody" id="guide"><p class="guide-lead">画像をつないで、クリックで操作できるデモを作ります。</p>
+<h3>デモを作る</h3>
+<ol>
+  <li>「画像を選ぶ」で配布可能な画面を2〜12枚選び、画面名を付けます。</li>
+  <li>押す場所を囲み、移動先を選んで「ここにつなぐ」を押します。</li>
+  <li>「試しに操作」で行き先を確認し、「閲覧用HTMLを保存」を押します。</li>
+</ol>
+<h3>保存と共有</h3>
+<p>閲覧用HTMLだけでデモを渡せます。自動保存はありません。編集を続けるには「保存・開く」でJSONを保存します。</p>
+<p><strong>両方のファイルから画像を取り出せます。</strong> 共有前に画像と画面名に機密情報がないか確認してください。</p>
+<details><summary>画像の追加・差し替えと位置の調整</summary>
+<p>配布を許可された架空の画面を使ってください。画像はドロップや貼り付けでも追加できます。ファイル名は使いません。タップでも仮の枠が置けます。「位置と行き先を指定」では数値を調整できます。</p>
+<p>画像を差し替えると関連するリンクの確認が必要です。「押して試す」で画像を押し、行き先を確認して「この位置と行き先で反映」を押します。外れたら枠を移動するか「位置・行き先を直す」で囲み直し、もう一度試してください。</p>
+<p>矢印で順番を変えてもリンク先は変わりません。最初の画面から届かない画面、重なった枠、行き先がない枠を直すと、試しに操作できます。</p></details>
+<details><summary>背景・文字と演出を変える</summary>
+<p>「背景・文字と演出」で共通の配色を選びます。同系色と補色は最初の画面から色を拾います。無彩色なら青が基準です。ローディングは「表示なし」または最低0.5秒の演出を選べます。</p></details>
+<details><summary>画像の保存方法と受け渡し</summary>
+<p>閲覧用HTMLと編集用JSONには、加工後の画像を文字列（Base64）に変換して埋め込みます。元の画像ファイルは不要です。Base64は暗号化ではありません。閲覧用HTMLは再編集できません。</p>
+<p>メールの添付制限などでHTMLを渡せない場合があります。受け渡し方法を確認し、当日使う端末とブラウザで開いて試してください。例の読み込み・初期化・再読み込みで取り消し履歴は消えます。</p></details>
+<details><summary>画像の上限とキーボード操作</summary>
+<p>1枚8MB、縦横各10,000px・1,600万画素以内。長辺2,000pxまでに縮小し、透明部分は白背景になります。静止画のPNGかJPEGへの変換後で合計18MB相当まで。画質が変わる場合があります。1画面12か所まで指定でき、12手まで元に戻せます。</p>
+<p>閲覧中は「最初へ」で戻れます。TabとEnterで行き先を選べます。画面にフォーカスがあれば数字1〜9で移動、Homeで最初、左矢印で前の画面に戻れます。</p></details></div>`,
+ credits:`<div class="infoBody" id="credits"><h3>画面をつなぐ展示デモ</h3>
+<p>説明する人が相手の質問に合わせて画面を切り替えられるデモを作ります。閲覧用HTMLは画像の間を移動する仕組みで、入力・動画・本番環境との連携はありません。</p>
+<h3>制作とライセンス</h3>
+<p>toolbox by t15<br>開発にはOpenAIのChatGPTとCodexを活用しています。</p>
+<p>編集ツールと閲覧用HTMLのプログラムはMIT Licenseで提供します。商用利用・改変・再配布ができます。ソフトウェアのコピーや重要な部分には、ファイル内の著作権表示と許諾文を残してください。原文はHTMLソース内に収録しています。</p>
+<p>ツールは無保証です。作成した業務資料へのクレジット表記は不要です。登録した画像・文章の権利は各権利者に帰属します。</p>
+<h3>データの取り扱い</h3>
+<p>入力内容はブラウザ内で処理し、AIや外部サーバーには送信しません。アクセス解析は行いません。画像は自動保存されません。</p>
+</div>`,
  render(s){
   drag=reposition=null;
   if(releaseShow){releaseShow();releaseShow=null}
@@ -1274,7 +1310,7 @@ function dialog(title,body){
  by('contents').oninput=null;
  if(!modal.open)modal.showModal();
  else by('close').focus({preventScroll:true});
- modal.scrollTop=0;
+ modal.scrollTop=0;by('contents').scrollTop=0;
 }
 function invalid(field,bad,description){
  field.setAttribute('aria-invalid',String(!!bad));
@@ -1415,7 +1451,9 @@ function files(){
  };
 }
 const actions={
- close:()=>modal.close(),files,help:()=>dialog('使い方',app.help+`<p class="dim small">${app.volatile?'画像は手動保存です。':'「保存・開く」から任意で下書きを残せます。'}編集用JSONには${e(app.private)}が含まれます。ダウンロード後にファイルを確認してください。例の読み込み・初期化・再読込時に元に戻す履歴は消えます。</p>`),
+ close:()=>modal.close(),files,
+ help:()=>dialog('使い方',app.help),
+ credits:()=>dialog('このツールについて',app.credits),
  clear:()=>{
   if(!consent('最初から始めます。'+(app.volatile?'':'保存済みの下書きは残ります。')))return;
   modal.close();replace(app.empty());
