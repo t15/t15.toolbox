@@ -114,6 +114,7 @@ footer .signature{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   #toolbox-home,#showCredits{min-height:40px}
 }
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#172e43;color:white;border-radius:9px;padding:11px 17px;box-shadow:0 3px 18px #10304240;z-index:9}
+#toast button{margin-left:14px;min-height:40px;padding:5px 13px;border-color:white;color:#172e43}
 #toast:empty,[hidden]{display:none!important}
 @media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:550px){:root{font-size:14px}header>div{padding:10px 0}.logo{width:34px;height:34px}.intro{padding:14px 0}.row{gap:6px}.fields{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{padding:8px}button{padding:7px 9px}.panel{padding:13px}.workspace{gap:12px}}
@@ -327,7 +328,7 @@ button:active:not(:disabled){transform:translateY(1px)}
   <li><b>「全記録を読込」</b>で最新のJSONを選びます。<strong>読込で今の全記録が置き換わります。</strong>残したい入力は先に保存してください。</li>
   <li>上の<b>「記録」</b>で前回のTがある記録を選び、<b>「このTを試した結果を書く」</b>を押します。</li>
   <li>新しい記録に前回のTと確かめ方が表示されます。試せなかった場合も、実際に起きたことを今回のYに書きます。</li>
-  <li><b>「全記録をJSON保存」</b>で前回分と今回分をまとめて保存します。元のファイルは自動更新されません。次回は新しく保存した方を使います。</li>
+  <li><b>「全記録をJSON保存」</b>で前回分と今回分をまとめて保存します。元のファイルは自動更新されません。次回は、ファイル名の日時が新しい方を使います。</li>
 </ol>
 <p>別の出来事は「＋ 別の経験を書く」で追加します。複数のJSONは結合できません。</p>
 </details>
@@ -436,10 +437,16 @@ function download(name,body,type='text/plain;charset=utf-8'){
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+// Put the local date and time in the name so that the latest save is easy to find.
+function fileName(ext){
+  const d=new Date(),two=n=>String(n).padStart(2,'0');
+  return `${meta.id}_${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}.${ext}`;
+}
 let clock;
-function notify(msg){
+function notify(msg,undoable=false){
   $('toast').textContent=msg;
-  clearTimeout(clock);clock=setTimeout(()=>$('toast').textContent='',4000);
+  if(undoable)$('toast').insertAdjacentHTML('beforeend','<button type="button" id="toastUndo">元に戻す</button>');
+  clearTimeout(clock);clock=setTimeout(()=>$('toast').textContent='',undoable?10000:4000);
 }
 async function copy(value){
   try {await navigator.clipboard.writeText(value);notify('コピーしました。')}
@@ -447,7 +454,7 @@ async function copy(value){
 }
 // Editor for the third round. A transaction is a whole gesture, even across many rows.
 function start(app){
-  let state=app.fresh(), result={}, editing=null, example=false, revision=0, savedExample='';
+  let state=app.fresh(), result={}, editing=null, typed=false, example=false, revision=0, savedExample='';
   const past=[], future=[], original=JSON.stringify(state);
   const isBlank=()=>JSON.stringify(state)===original;
   function remember(stack){
@@ -461,6 +468,9 @@ function start(app){
   function mark(){remember(past);future.length=0}
   function paint(form=true,reason=''){
     revision++;
+    // The offer in the toast covers the deletion only, not an edit made after it.
+    if($('toastUndo')&&reason!=='refresh')notify('');
+    if(form)typed=false;
     $('manual').value='';
     $('undo').disabled=!past.length;
     $('redo').disabled=!future.length;
@@ -513,7 +523,10 @@ function start(app){
       if(!(err instanceof InputError))throw err;
       notify(err.message);return;
     }
-    if(JSON.stringify(next)!==JSON.stringify(state))replace(next,action,example);
+    if(JSON.stringify(next)!==JSON.stringify(state)){
+      replace(next,action,example);
+      if(own(app.removed,action))notify(app.removed[action],true);
+    }
     const target=app.focusAfter?.(action,i,state,el);
     focus(target||[...document.querySelectorAll('[data-act]:not(:disabled)')].find(b=>
       b.dataset.act===action&&Number(b.dataset.i)===i)||$('result'));
@@ -527,7 +540,7 @@ function start(app){
     const el=e.target,k=el.dataset.bind;
     if(!k)return;
     if(editing!==el||['checkbox','date','time'].includes(el.type)||el.tagName==='SELECT')mark();
-    editing=el;
+    editing=el;typed=true;
     bind(state,k,el.type==='checkbox'?el.checked:el.value);
     app.onInput?.(state,k);
     paint(false,k);
@@ -536,16 +549,20 @@ function start(app){
   $('work').addEventListener('paste',()=>editing=null);
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||
-       document.querySelector('dialog[open]')||e.target.closest('input,textarea,select'))return;
-    const k=e.key.toLowerCase();
-    if(k==='z'||k==='y'){e.preventDefault();undo(k==='y'||e.shiftKey)}
+       document.querySelector('dialog[open]'))return;
+    // Redrawing the form drops the browser's own history. Leave the keys to the browser only once typing resumes.
+    const field=e.target.closest('input,textarea,select'),k=e.key.toLowerCase();
+    if(field&&typed||k!=='z'&&k!=='y')return;
+    e.preventDefault();undo(k==='y'||e.shiftKey);
+    if(field)focus(document.querySelector('[data-bind="'+field.dataset.bind+'"]')||app.focusAfter?.('undo',0,state)||$('result'));
   });
   document.addEventListener('click',e=>{
     const el=e.target.closest('button');
     if(!el||el.disabled||e.defaultPrevented)return;
     const a=el.dataset.act||el.id;
     if(a==='copyText'&&result.text)return copy(result.text);
-    if(a==='download'&&result.text)return download(meta.id+(result.tsv?'.tsv':'.txt'),(result.tsv?'\ufeff':'')+result.text);
+    if(a==='download'&&result.text)return download(fileName(result.tsv?'tsv':'txt'),(result.tsv?'\ufeff':'')+result.text);
+    if(a==='toastUndo'){undo();return $('result').focus({preventScroll:true})}
     if(a==='undo'||a==='redo')return undo(a==='redo');
     if(a==='example'||a==='clear'){
       const sample=a==='example';
@@ -728,6 +745,7 @@ function journalReport(s){
     <p class="private"><b>JSONは個人用の全記録です。</b>抜粋の選択にかかわらず、過去の記録と前回のTも含みます。読込時は今の全記録が置き換わります。</p>`};
 }
 const app={
+  removed:{discard:'記録を削除しました'},
   fresh:journal,example:journalExample,valid:validJournal,report:journalReport,
   form(s){if(!selecting)chosen.clear();return entryForm(s)},
   onInput(){chosen.clear()},
@@ -973,7 +991,7 @@ function ywtDraft(api){
   window.addEventListener('focus',sync);
   $('save').onclick=()=>{
     if(!app.valid(api.state()))return;
-    download('ywt.json',JSON.stringify({tool:'ywt',schema:1,data:api.state()},null,2),'application/json');
+    download(fileName('json'),JSON.stringify({tool:'ywt',schema:1,data:api.state()},null,2),'application/json');
     backup=stringify();backupLabel='JSON出力・保存先を確認';describe();
   };
   $('load').onclick=()=>$('file').click();
